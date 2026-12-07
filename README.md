@@ -1,4 +1,4 @@
-# Sechura / Sec NLP Legacy (`sech1236`) & Tallán Comparative Lexicon — v0.4.0
+# Sechura / Sec NLP Legacy (`sech1236`) & Tallán Comparative Lexicon — v0.5.0
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24949559.svg)](https://doi.org/10.5281/zenodo.24949559)
 [![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-makitty%2Fsechura--nlp--legacy-yellow)](https://huggingface.co/datasets/makitty/sechura-nlp-legacy)
@@ -35,23 +35,24 @@ Because total primary documentation for Sechura is **81 attested lexical entries
 1. A **zero-shot / OOD evaluation probe** with **95% percentile bootstrap confidence intervals** (`n_boot=2000`, `src/evaluation/tokenization_probe.py`), strictly separating native forms (`n=73`) from Spanish loans (`n=8`).
 2. A standards-compliant **CLDF 1.0 Wordlist** (`data/cldf/`) for historical-comparative linguistics.
 
-### Multi-Family 4-Language Probe Results (95% Bootstrap CI, `n_boot=2000`)
+### Multi-Family Probe Results — Length-Controlled & Paired Contrasts (95% Bootstrap CI, `n_boot=2000`)
 
-Evaluated across **3 tokenizer families**: OpenAI BPE (`o200k_base`, `cl100k_base`), SentencePiece Unigram (`xlm-roberta-base` [MIT], `google/mt5-base` [Apache-2.0]), and Andean Southern Quechua BPE (`Llamacha/pos_quechua` [Apache-2.0]). Full-corpus Cholón (`n=728` inflected paradigms) is excluded from direct lexical comparison.
+Evaluated across **3 tokenizer families**: OpenAI BPE (`o200k_base`, `cl100k_base`), SentencePiece Unigram (`xlm-roberta-base` [MIT], `google/mt5-base` [Apache-2.0]), and Southern Quechua BPE (`Llamacha/pos_quechua` [Apache-2.0]). Because Puquina (roots, mean len `4.68`), Mochica (lexicon, `4.83`), and Sechura/Cholón (colonial wordlists, `5.34`–`5.36`) represent distinct unit types, raw fertility is **not** compared directly across languages; below we report length-controlled **`tokens/char`** and **paired within-stratum tokenizer contrasts** on identical words.
 
-| Lexical Stratum | `n` | `o200k_base` | `cl100k_base` | `XLM-R` | `mT5` | `QuBERTa (QU)` |
+| Stratum | `n` | Mean len | `o200k_base` (`tok/char`) | `XLM-R` (`tok/char`) | `QuBERTa` (`tok/char`) | Paired `QuBERTa − XLM-R` (`Δ tok/char`, 95% CI) |
 |---|---:|---:|---:|---:|---:|---:|
-| Spanish (MC 1790 anchor) | 43 | **1.88** [1.74, 2.02] | **2.07** [1.88, 2.28] | **1.37** [1.23, 1.53] | **1.77** [1.58, 1.95] | **1.67** [1.53, 1.81] |
-| Sechura — loans (trend, `n=8`) | 8 | **2.50** [2.00, 3.12] | **2.50** [1.88, 3.38] | **2.25** [1.75, 2.88] | **2.38** [1.88, 2.88] | **2.50** [1.88, 3.38] |
-| **Sechura — Native (N1)** | 73 | **2.41** [2.21, 2.62] | **2.58** [2.37, 2.80] | **2.29** [2.08, 2.50] | **2.32** [2.11, 2.54] | **2.28** [2.08, 2.47] |
-| **Cholón — MC 1790 Native** | 41 | **2.22** [1.95, 2.51] | **2.44** [2.12, 2.76] | **2.34** [2.05, 2.66] | **2.34** [2.05, 2.66] | **2.37** [2.02, 2.73] |
-| **Mochica — Lexicon** | 507 | **2.65** [2.54, 2.76] | **2.83** [2.71, 2.94] | **2.80** [2.69, 2.91] | **2.98** [2.87, 3.10] | **3.01** [2.88, 3.13] |
-| **Puquina — Roots** | 321 | **1.97** [1.90, 2.05] | **2.14** [2.06, 2.22] | **1.93** [1.84, 2.01] | **1.92** [1.84, 2.00] | **1.81** [1.73, 1.89] |
+| Spanish (MC 1790 gloss anchor) | 43 | 5.02 | 0.385 [0.355, 0.417] | 0.286 [0.250, 0.326] | 0.344 [0.314, 0.373] | `+0.0574` `[+0.0177, +0.0966]` |
+| Sechura — loans (trend, `n=8`) | 8 | 6.62 | 0.388 [0.323, 0.453] | 0.347 [0.273, 0.432] | 0.372 [0.299, 0.445] | `+0.0251` `[-0.0446, +0.0844]` |
+| **Sechura — Native (N1)** | 73 | 5.36 | **0.453** [0.429, 0.476] | **0.436** [0.406, 0.467] | **0.432** [0.406, 0.459] | `-0.0040` `[-0.0367, +0.0296]` |
+| **Cholón — MC 1790 Native** | 41 | 5.34 | **0.423** [0.388, 0.460] | **0.452** [0.411, 0.502] | **0.440** [0.406, 0.473] | `-0.0123` `[-0.0664, +0.0355]` |
+| **Mochica — Lexicon** | 507 | 4.83 | **0.559** [0.545, 0.574] | **0.595** [0.579, 0.612] | **0.631** [0.615, 0.648] | `+0.0363` `[+0.0232, +0.0485]` |
+| **Puquina — Roots** | 321 | 4.68 | **0.428** [0.418, 0.440] | **0.419** [0.406, 0.433] | **0.401** [0.387, 0.415] | `-0.0184` `[-0.0348, -0.0023]` |
 
-**Bootstrap 95% CIs of Fertility Differences (`tok/word`):**
-- **Sechura Native − Spanish MC 1790 (robust across all 5 tokenizers):** `o200k_base` **`+0.52`** `[+0.27, +0.78]`, `cl100k_base` **`+0.51`** `[+0.22, +0.80]`, `XLM-R` **`+0.92`** `[+0.65, +1.17]`, `mT5` **`+0.55`** `[+0.28, +0.81]`, `QuBERTa (QU)` **`+0.60`** `[+0.36, +0.85]`.
-- **Sechura MC 1790 − Cholón MC 1790 (`n=36` vs. `n=41`):** indistinguishable at this `n` on 4/5 tokenizers (`cl100k_base` `+0.39 [-0.06, +0.86]`, `XLM-R` `+0.21 [-0.24, +0.67]`, `mT5` `+0.19 [-0.26, +0.63]`, `QuBERTa` `+0.19 [-0.28, +0.66]`; `o200k_base` `+0.47 [+0.03, +0.91]`).
-- **Areal transfer check (`QuBERTa (QU)`):** Southern Quechua BPE lowers fertility on **Puquina** roots (`1.81 [1.73, 1.89]`, Altiplano contact zone), increases it on **Mochica** (`3.01 [2.88, 3.13]`), and provides no transfer gain on **Sechura** (`2.28 [2.08, 2.47]`).
+**Calibrated interpretation & limitations:**
+- **Solid finding:** Sechura Native (`n=73`) fragments significantly more than the 1790 Spanish gloss anchor across all 5 tokenizers (`Δ tok/word` from `+0.51` to `+0.92`; all 5 difference CIs exclude 0 in both `tok/word` and `tok/char`).
+- **Sechura vs. Cholón (MC 1790):** Indistinguishable in 4/5 tokenizers; the marginal `o200k_base` CI (`+0.47 [+0.03, +0.91]`) is not presented as a difference under 5 uncorrected tests.
+- **Hypotheses (not causal claims):** Within-stratum paired contrasts show `QuBERTa` fragmenting Puquina roots less than `XLM-R` (`-0.0184 tok/char`) and Mochica more (`+0.0363 tok/char`), with a null effect in Sechura (`-0.0040`). This is *consistent with* orthographic/areal hypotheses, but a single Quechua tokenizer cannot separate areal affinity from model corpus size/domain.
+- **Spanish anchor limitation:** The Spanish anchor is a 1790 single-word gloss list (Martínez Compañón), not a general modern Spanish corpus.
 
 ## Licensing & Primary Source Rights
 

@@ -1,21 +1,15 @@
-"""Zero-shot multi-family tokenization probe (v2.0.0) across 4 extinct Peruvian languages.
+"""Zero-shot multi-family tokenization probe (v3.0.0) with paired within-stratum CIs & length control.
 
-Tokenizers probed (zero-shot, NO training on Sechura):
-  - OpenAI BPE:           o200k_base (~200k), cl100k_base (~100k)
-  - SentencePiece Unigram: xlm-roberta-base (250k, MIT), google/mt5-base (250k, Apache-2.0)
-  - Andean (Quechua):     Llamacha/pos_quechua (Southern Quechua Byte-level BPE / QuBERTa, Apache-2.0)
-  - Ceiling baseline:     char (character-level)
-
-4-language unified lexical comparison (all strictly lexical strata, separated from
-inflected paradigms):
-  1. Sechura (sech1236)  — Nivel 1 Native (n=73), Spanish loans (n=8), MC 1790 Native (n=36)
-  2. Cholón (chol1284)   — Matched MC 1790 Native (n=41) from cholon-nlp-legacy
-  3. Mochica (moch1259)  — Unique lexical forms from mochica-nlp-legacy CLDF forms.csv
-  4. Puquina (puq)       — 334 lexical roots from puquina-nlp-legacy lexicon/train.jsonl
-  + Tallán Nivel 2 (Colán n=35, Catacaos n=33) and Spanish MC 1790 anchor (n=43).
-
-Every metric and every cross-stratum contrast reports 95% percentile bootstrap CIs
-(n_boot=2000, seed=42).
+Methodological upgrades in v3.0.0 (repo v0.5.0):
+  1. Adds `tokens_per_char` (tokens / character) and `mean_word_char_length` with 95%
+     bootstrap CIs as explicit word-length controls. Raw fertility across Puquina roots,
+     Mochica lexical forms, and Sechura/Cholón colonial wordlists is NOT directly
+     comparable because unit granularity and character length differ.
+  2. Computes **paired within-stratum bootstrap 95% CIs** comparing tokenizers on the
+     exact same word tokens (e.g. `QuBERTa - XLM-R`, `QuBERTa - mT5`, `QuBERTa - o200k_base`,
+     `o200k_base - XLM-R`) for both `fertility` and `tokens_per_char`.
+  3. Preserves between-stratum bootstrap difference CIs (e.g. Sechura Native - Spanish
+     MC 1790 anchor; Sechura MC 1790 - Cholón MC 1790) for both `fertility` and `tokens_per_char`.
 """
 
 from __future__ import annotations
@@ -92,6 +86,7 @@ def _bootstrap_diff_ci(
     n_boot: int = 2000,
     seed: int = 42,
 ) -> dict[str, Any]:
+    """Unpaired two-sample bootstrap 95% CI for mean(A) - mean(B)."""
     if not group_a or not group_b:
         return {"diff": 0.0, "ci95_low": 0.0, "ci95_high": 0.0}
     mean_a = sum(group_a) / len(group_a)
@@ -108,6 +103,24 @@ def _bootstrap_diff_ci(
         "diff": round(mean_a - mean_b, 4),
         "ci95_low": round(diffs[int(0.025 * n_boot)], 4),
         "ci95_high": round(diffs[int(0.975 * n_boot)], 4),
+    }
+
+
+def _paired_bootstrap_diff_ci(
+    vals_a: list[float],
+    vals_b: list[float],
+    n_boot: int = 2000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Paired within-stratum bootstrap 95% CI for mean(A_i - B_i) on identical words."""
+    assert len(vals_a) == len(vals_b), "Paired bootstrap requires equal-length arrays"
+    paired_diffs = [a - b for a, b in zip(vals_a, vals_b)]
+    res = _bootstrap_ci(paired_diffs, n_boot=n_boot, seed=seed)
+    return {
+        "n_paired_words": res["n"],
+        "diff": res["mean"],
+        "ci95_low": res["ci95_low"],
+        "ci95_high": res["ci95_high"],
     }
 
 
@@ -128,21 +141,29 @@ def _probe_stratum(
 ) -> dict[str, Any]:
     words = _extract_word_tokens(forms)
     fertilities: list[float] = []
+    toks_per_char: list[float] = []
     chars_per_tok: list[float] = []
+    word_lens: list[float] = []
     is_split: list[float] = []
     for w in words:
         toks = tokenizer_fn(w)
         k = max(len(toks), 1)
+        lw = max(len(w), 1)
         fertilities.append(float(k))
-        chars_per_tok.append(len(w) / k)
+        toks_per_char.append(k / lw)
+        chars_per_tok.append(lw / k)
+        word_lens.append(float(lw))
         is_split.append(1.0 if k >= 2 else 0.0)
     return {
         "n_entries": len(forms),
         "n_words": len(words),
+        "word_char_length": _bootstrap_ci(word_lens, n_boot=n_boot, seed=seed + 3),
         "fertility": _bootstrap_ci(fertilities, n_boot=n_boot, seed=seed),
+        "tokens_per_char": _bootstrap_ci(toks_per_char, n_boot=n_boot, seed=seed + 4),
         "chars_per_token": _bootstrap_ci(chars_per_tok, n_boot=n_boot, seed=seed + 1),
         "fragmentation_rate": _bootstrap_ci(is_split, n_boot=n_boot, seed=seed + 2),
         "_raw_fertilities": fertilities,
+        "_raw_tpc": toks_per_char,
     }
 
 
@@ -194,7 +215,6 @@ def _load_strata() -> tuple[dict[str, list[str]], dict[str, str | None]]:
         "puquina": None,
     }
 
-    # 1. Cholón (cholon-nlp-legacy) — matched MC 1790 lexical subset
     cholon_csv = _first_existing(CHOLON_CSV_CANDIDATES)
     if cholon_csv is not None:
         external_sources["cholon"] = str(cholon_csv)
@@ -210,7 +230,6 @@ def _load_strata() -> tuple[dict[str, list[str]], dict[str, str | None]]:
                 if not is_loan and norm:
                     strata["cholon_mc1790_native"].append(norm)
 
-    # 2. Mochica (mochica-nlp-legacy) — unique lexical headwords (lowercase, stripped)
     mochica_csv = _first_existing(MOCHICA_CSV_CANDIDATES)
     if mochica_csv is not None:
         external_sources["mochica"] = str(mochica_csv)
@@ -221,14 +240,12 @@ def _load_strata() -> tuple[dict[str, list[str]], dict[str, str | None]]:
                 raw = r.get("Raw_Form", "").strip().lower()
                 if not raw or raw.startswith("("):
                     continue
-                # Strip leading/trailing punctuation/hyphens for clean lexical comparison
                 clean = raw.strip("-.,;:()[]{} ")
                 if clean and clean not in seen_moch:
                     seen_moch.add(clean)
                     moch_forms.append(clean)
         strata["mochica_lexicon"] = moch_forms
 
-    # 3. Puquina (puquina-nlp-legacy) — 334 lexical roots (strip root-final hyphen '-')
     puquina_jsonl = _first_existing(PUQUINA_JSONL_CANDIDATES)
     if puquina_jsonl is not None:
         external_sources["puquina"] = str(puquina_jsonl)
@@ -279,50 +296,88 @@ def run_probe(n_boot: int = 2000, seed: int = 42) -> dict[str, Any]:
     tokenizers, tok_meta = _build_tokenizers()
 
     results_by_tok: dict[str, Any] = {}
+    all_raw_fert: dict[str, dict[str, list[float]]] = {}
+    all_raw_tpc: dict[str, dict[str, list[float]]] = {}
+
     for tok_name, tok_fn in tokenizers.items():
         tok_out: dict[str, Any] = {
             "metadata": tok_meta[tok_name],
             "strata": {},
             "contrasts": {},
+            "contrasts_tokens_per_char": {},
         }
-        raw_cache: dict[str, list[float]] = {}
+        raw_fert: dict[str, list[float]] = {}
+        raw_tpc: dict[str, list[float]] = {}
         for s_name, forms in strata.items():
             res = _probe_stratum(forms, tok_fn, n_boot=n_boot, seed=seed)
-            raw_cache[s_name] = res.pop("_raw_fertilities")
+            raw_fert[s_name] = res.pop("_raw_fertilities")
+            raw_tpc[s_name] = res.pop("_raw_tpc")
             tok_out["strata"][s_name] = res
 
-        # Key scientific contrasts with 95% bootstrap CIs of differences
+        all_raw_fert[tok_name] = raw_fert
+        all_raw_tpc[tok_name] = raw_tpc
+
         contrast_pairs = [
             ("sechura_native_minus_spanish_anchor", "sechura_native", "spanish_mc1790_anchor"),
             ("sechura_native_minus_loans", "sechura_native", "sechura_loans"),
             ("sechura_mc1790_native_minus_cholon_mc1790_native", "sechura_mc1790_native", "cholon_mc1790_native"),
             ("cholon_mc1790_native_minus_spanish_anchor", "cholon_mc1790_native", "spanish_mc1790_anchor"),
-            ("mochica_lexicon_minus_spanish_anchor", "mochica_lexicon", "spanish_mc1790_anchor"),
-            ("puquina_lexicon_minus_spanish_anchor", "puquina_lexicon", "spanish_mc1790_anchor"),
-            ("sechura_native_minus_mochica_lexicon", "sechura_native", "mochica_lexicon"),
-            ("sechura_native_minus_puquina_lexicon", "sechura_native", "puquina_lexicon"),
         ]
         for cname, a, b in contrast_pairs:
-            if a in raw_cache and b in raw_cache:
+            if a in raw_fert and b in raw_fert:
                 tok_out["contrasts"][cname] = _bootstrap_diff_ci(
-                    raw_cache[a], raw_cache[b], n_boot=n_boot, seed=seed
+                    raw_fert[a], raw_fert[b], n_boot=n_boot, seed=seed
+                )
+                tok_out["contrasts_tokens_per_char"][cname] = _bootstrap_diff_ci(
+                    raw_tpc[a], raw_tpc[b], n_boot=n_boot, seed=seed
                 )
 
         results_by_tok[tok_name] = tok_out
 
+    # Paired within-stratum tokenizer comparisons (exact same words -> controls unit length)
+    paired_tok_pairs = [
+        ("quberta_minus_xlmr", "Llamacha/pos_quechua", "xlm-roberta-base"),
+        ("quberta_minus_mt5", "Llamacha/pos_quechua", "google/mt5-base"),
+        ("quberta_minus_o200k", "Llamacha/pos_quechua", "o200k_base"),
+        ("o200k_minus_xlmr", "o200k_base", "xlm-roberta-base"),
+    ]
+    paired_within_stratum: dict[str, dict[str, Any]] = {}
+    for s_name in [
+        "spanish_mc1790_anchor",
+        "sechura_loans",
+        "sechura_native",
+        "cholon_mc1790_native",
+        "mochica_lexicon",
+        "puquina_lexicon",
+    ]:
+        if s_name not in strata:
+            continue
+        paired_within_stratum[s_name] = {}
+        for pname, t_a, t_b in paired_tok_pairs:
+            paired_within_stratum[s_name][pname] = {
+                "fertility": _paired_bootstrap_diff_ci(
+                    all_raw_fert[t_a][s_name], all_raw_fert[t_b][s_name], n_boot=n_boot, seed=seed
+                ),
+                "tokens_per_char": _paired_bootstrap_diff_ci(
+                    all_raw_tpc[t_a][s_name], all_raw_tpc[t_b][s_name], n_boot=n_boot, seed=seed
+                ),
+            }
+
     payload = {
-        "probe_version": "2.0.0",
+        "probe_version": "3.0.0",
         "bootstrap_resamples": n_boot,
         "bootstrap_seed": seed,
         "confidence_level": 0.95,
         "external_corpora": external_sources,
         "methodological_note": (
-            "Zero-shot multi-family evaluation probe across 4 extinct Peruvian languages "
-            "(Sechura, Cholón MC 1790, Mochica lexicon, Puquina roots) + Spanish MC 1790 anchor. "
-            "All metrics and contrasts report 95% percentile bootstrap CIs. Full-corpus Cholón "
-            "(n=728 inflected paradigms) is excluded from direct lexical comparison."
+            "Zero-shot multi-family probe with paired within-stratum tokenizer bootstrap CIs "
+            "and tokens/char length controls. Raw fertility across Puquina roots, Mochica "
+            "lexicon, and Sechura/Cholón colonial wordlists is NOT directly comparable due to "
+            "unit-granularity and character-length differences. The Spanish anchor is a 1790 "
+            "single-word gloss list (not a general modern Spanish corpus)."
         ),
         "tokenizers": results_by_tok,
+        "paired_within_stratum": paired_within_stratum,
     }
 
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
@@ -332,30 +387,30 @@ def run_probe(n_boot: int = 2000, seed: int = 42) -> dict[str, Any]:
 
 def main() -> None:
     res = run_probe()
-    print(f"Saved v2.0.0 multi-family probe (n_boot={res['bootstrap_resamples']}) -> {OUT_JSON}")
-    for tok in ["o200k_base", "cl100k_base", "xlm-roberta-base", "google/mt5-base", "Llamacha/pos_quechua"]:
-        s = res["tokenizers"][tok]["strata"]
-        c = res["tokenizers"][tok]["contrasts"]
-        print(f"\n=== {tok} ===")
-        for k in [
-            "spanish_mc1790_anchor",
-            "sechura_loans",
-            "sechura_native",
-            "cholon_mc1790_native",
-            "mochica_lexicon",
-            "puquina_lexicon",
-        ]:
-            if k in s:
-                f = s[k]["fertility"]
-                print(
-                    f"  {k:24s} (n={s[k]['n_entries']:3d}): "
-                    f"fert={f['mean']:.2f} [{f['ci95_low']:.2f}, {f['ci95_high']:.2f}]"
-                )
-        d_sp = c["sechura_native_minus_spanish_anchor"]
-        print(f"  DIFF sechura_native - spanish: {d_sp['diff']:+.2f} [{d_sp['ci95_low']:+.2f}, {d_sp['ci95_high']:+.2f}]")
-        if "sechura_mc1790_native_minus_cholon_mc1790_native" in c:
-            d_ch = c["sechura_mc1790_native_minus_cholon_mc1790_native"]
-            print(f"  DIFF sechura_mc - cholon_mc:   {d_ch['diff']:+.2f} [{d_ch['ci95_low']:+.2f}, {d_ch['ci95_high']:+.2f}]")
+    print(f"Saved v3.0.0 paired/length-controlled probe (n_boot={res['bootstrap_resamples']}) -> {OUT_JSON}")
+    print("\n=== TOKENS/CHAR & WORD LENGTH (o200k_base vs XLM-R vs QuBERTa) ===")
+    for s_name in ["spanish_mc1790_anchor", "sechura_native", "cholon_mc1790_native", "mochica_lexicon", "puquina_lexicon"]:
+        if s_name not in res["tokenizers"]["o200k_base"]["strata"]:
+            continue
+        wl = res["tokenizers"]["o200k_base"]["strata"][s_name]["word_char_length"]
+        t_o = res["tokenizers"]["o200k_base"]["strata"][s_name]["tokens_per_char"]
+        t_x = res["tokenizers"]["xlm-roberta-base"]["strata"][s_name]["tokens_per_char"]
+        t_q = res["tokenizers"]["Llamacha/pos_quechua"]["strata"][s_name]["tokens_per_char"]
+        print(
+            f"  {s_name:22s} | len={wl['mean']:.2f} | "
+            f"o200k={t_o['mean']:.3f} [{t_o['ci95_low']:.3f},{t_o['ci95_high']:.3f}] | "
+            f"XLM-R={t_x['mean']:.3f} [{t_x['ci95_low']:.3f},{t_x['ci95_high']:.3f}] | "
+            f"QuBERTa={t_q['mean']:.3f} [{t_q['ci95_low']:.3f},{t_q['ci95_high']:.3f}]"
+        )
+    print("\n=== PAIRED WITHIN-STRATUM: QuBERTa - XLM-R (fertility & tokens/char) ===")
+    for s_name, pdict in res["paired_within_stratum"].items():
+        pf = pdict["quberta_minus_xlmr"]["fertility"]
+        pt = pdict["quberta_minus_xlmr"]["tokens_per_char"]
+        print(
+            f"  {s_name:22s} (n={pf['n_paired_words']:3d}): "
+            f"d_fert={pf['diff']:+.3f} [{pf['ci95_low']:+.3f}, {pf['ci95_high']:+.3f}] | "
+            f"d_tpc={pt['diff']:+.4f} [{pt['ci95_low']:+.4f}, {pt['ci95_high']:+.4f}]"
+        )
 
 
 if __name__ == "__main__":

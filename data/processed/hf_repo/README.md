@@ -3,7 +3,7 @@ language:
   - es
   - en
 license: cc-by-4.0
-pretty_name: Sechura / Sec (sech1236) & Tallán Comparative Lexicon (v0.4.0)
+pretty_name: Sechura / Sec (sech1236) & Tallán Comparative Lexicon (v0.5.0)
 size_categories:
   - n<1K
 task_categories:
@@ -33,7 +33,7 @@ configs:
         path: comparative_mc1790/train.parquet
 ---
 
-# Sechura / Sec (`sech1236`) & Tallán Comparative Lexicon — v0.4.0
+# Sechura / Sec (`sech1236`) & Tallán Comparative Lexicon — v0.5.0
 
 A traceable historical lexical database, CLDF Wordlist, versioned orthography normalizer (`v1.0.0`), and zero-shot evaluation probe for **Sechura / Sec** (Glottocode: `sech1236`, extinct language of Piura, northern coast of Peru), paired with parallel **Tallán** comparative data (**Colán** `cola1238` and **Catacaos** `cata1293`) from Martínez Compañón (c. 1782–1790) and Richard Spruce's (1863) Sechura vocabulary critically edited by Matthias Urban (2015, *Lexis*, CC BY 4.0).
 
@@ -43,7 +43,7 @@ A traceable historical lexical database, CLDF Wordlist, versioned orthography no
 - **Code License:** Apache License 2.0 (`LICENSE`)
 - **Pipeline Parity:** Replicates the 12-column schema of `cholon-nlp-legacy` and adds Sechura/comparative provenance columns (`language`, `glottocode`, `tier`, `source_edition`, `historical_variant`, `urban_correction`, `urban_note`, `is_spanish_loan`).
 
-## Current Coverage (v0.4.0 — 167 Total Units)
+## Current Coverage (v0.5.0 — 167 Total Units)
 
 | Language | Glottocode | Tier | Total Units | Native Units | Spanish Loans | Mean Native Length (chars) |
 |---|---|---|---:|---:|---:|---:|
@@ -66,32 +66,47 @@ A traceable historical lexical database, CLDF Wordlist, versioned orthography no
 
 With ~43–80 total attested entries across all historical sources, Sechura **cannot** be used to train a subword tokenizer (BPE/Unigram) meaningfully. This corpus is explicitly designed as a **zero-shot evaluation probe** (fertility, fragmentation, and cross-lingual transfer probing on pretrained multilingual or Andean models with 95% bootstrap CIs) and a standardized **CLDF** resource for historical linguistics.
 
-### Zero-Shot Multi-Family Tokenization Probe — 4 Extinct Peruvian Languages (95% Bootstrap CI, `n_boot=2000`)
+### Zero-Shot Multi-Family Tokenization Probe — Length-Controlled & Paired Contrasts (95% Bootstrap CI, `n_boot=2000`)
 
-Probed across **3 tokenizer families** (zero-shot, no training on Sechura): **OpenAI BPE** (`o200k_base`, `cl100k_base`), **SentencePiece Unigram** (`xlm-roberta-base` [MIT], `google/mt5-base` [Apache-2.0]), and **Andean Southern Quechua BPE** (`Llamacha/pos_quechua` [Apache-2.0]). Full-corpus Cholón (`n=728` inflected paradigms) is excluded from direct lexical comparison.
+> **Methodological controls & limitations:**
+> 1. **Unit-granularity control:** Puquina (`roots`), Mochica (`lexicon`), and Sechura/Cholón (`colonial wordlists`) are distinct unit types with different mean word lengths (`4.68`–`5.36` chars). Raw fertility should **not** be compared directly across languages; we report **`tokens/char`** as a length control and **paired within-stratum tokenizer contrasts** on identical words.
+> 2. **Spanish anchor limitation:** The Spanish reference (`n=43`) is a 1790 single-word gloss list (Martínez Compañón), useful as a historical-gloss anchor rather than a general modern Spanish corpus.
+> 3. **Andean tokenizer caveat:** With a single Southern Quechua tokenizer (`Llamacha/pos_quechua`, Apache-2.0), differences relative to `XLM-R`/`mT5` are framed as **hypotheses ("consistent with...")**, because areal/linguistic affinity cannot be separated from single-model corpus size or domain specificity.
 
-| Lexical Stratum | `n` | `o200k_base` | `cl100k_base` | `XLM-R` | `mT5` | `QuBERTa (QU)` |
-|---|---:|---: | ---: | ---: | ---: | ---:|
-| Spanish (MC 1790 anchor) | 43 | **1.88** [1.74, 2.02] | **2.07** [1.88, 2.28] | **1.37** [1.23, 1.53] | **1.77** [1.58, 1.95] | **1.67** [1.53, 1.81] |
-| Sechura — loans (n=8, trend) | 8 | **2.50** [2.00, 3.12] | **2.50** [1.88, 3.38] | **2.25** [1.75, 2.88] | **2.38** [1.88, 2.88] | **2.50** [1.88, 3.38] |
-| **Sechura — Native (N1)** | 73 | **2.41** [2.21, 2.62] | **2.58** [2.37, 2.80] | **2.29** [2.08, 2.50] | **2.32** [2.11, 2.54] | **2.28** [2.08, 2.47] |
-| **Cholón — MC 1790 Native** | 41 | **2.22** [1.95, 2.51] | **2.44** [2.12, 2.76] | **2.34** [2.05, 2.66] | **2.34** [2.05, 2.66] | **2.37** [2.02, 2.73] |
-| **Mochica — Lexicon** | 507 | **2.65** [2.54, 2.76] | **2.83** [2.71, 2.94] | **2.80** [2.69, 2.91] | **2.98** [2.87, 3.10] | **3.01** [2.88, 3.13] |
-| **Puquina — Roots** | 321 | **1.97** [1.90, 2.05] | **2.14** [2.06, 2.22] | **1.93** [1.84, 2.01] | **1.92** [1.84, 2.00] | **1.81** [1.73, 1.89] |
+#### A. Length-Controlled Fragmentation (`tokens/char`, 95% Bootstrap CI)
 
-#### Bootstrap 95% CIs of Fertility Differences (`tok/word`)
+| Stratum | `n` | Mean len | `o200k_base` | `cl100k_base` | `XLM-R` | `mT5` | `QuBERTa (QU)` |
+|---|---:|---:|---: | ---: | ---: | ---: | ---:|
+| Spanish (MC 1790 gloss anchor) | 43 | 5.02 | **0.385** [0.355, 0.417] | **0.419** [0.385, 0.457] | **0.286** [0.250, 0.326] | **0.362** [0.324, 0.402] | **0.344** [0.314, 0.373] |
+| Sechura — loans (trend, `n=8`) | 8 | 6.38 | **0.386** [0.338, 0.432] | **0.381** [0.325, 0.442] | **0.352** [0.295, 0.415] | **0.381** [0.309, 0.469] | **0.378** [0.331, 0.426] |
+| **Sechura — Native (N1)** | 73 | 5.36 | **0.453** [0.429, 0.476] | **0.488** [0.464, 0.512] | **0.436** [0.406, 0.467] | **0.439** [0.411, 0.467] | **0.432** [0.406, 0.459] |
+| **Cholón — MC 1790 Native** | 41 | 5.34 | **0.423** [0.388, 0.460] | **0.464** [0.428, 0.503] | **0.452** [0.411, 0.502] | **0.450** [0.405, 0.508] | **0.440** [0.406, 0.473] |
+| **Mochica — Lexicon** | 507 | 4.83 | **0.559** [0.545, 0.574] | **0.596** [0.581, 0.612] | **0.595** [0.579, 0.612] | **0.653** [0.629, 0.677] | **0.631** [0.615, 0.648] |
+| **Puquina — Roots** | 321 | 4.68 | **0.428** [0.418, 0.440] | **0.463** [0.452, 0.474] | **0.419** [0.406, 0.433] | **0.423** [0.406, 0.440] | **0.401** [0.387, 0.415] |
 
-| Tokenizer | Sechura Native − Spanish MC 1790 | Sechura MC 1790 − Cholón MC 1790 |
-|---|---:|---:|
-| `o200k_base` | **`+0.52`** [+0.27, +0.78] | `+0.47` [+0.03, +0.91] |
-| `cl100k_base` | **`+0.51`** [+0.22, +0.80] | `+0.39` [-0.06, +0.86] |
-| `XLM-R` | **`+0.92`** [+0.65, +1.17] | `+0.21` [-0.24, +0.67] |
-| `mT5` | **`+0.55`** [+0.28, +0.81] | `+0.19` [-0.26, +0.63] |
-| `QuBERTa (QU)` | **`+0.60`** [+0.36, +0.85] | `+0.19` [-0.28, +0.66] |
+#### B. Between-Stratum Bootstrap 95% Difference CIs
 
-- **Robust across all 5 tokenizers (3 families):** Sechura Native (`n=73`) incurs a statistically positive fertility penalty over the Spanish MC 1790 anchor (`+0.51` to `+0.92` tok/word; all five 95% difference CIs strictly exclude 0), including under an Andean Quechua tokenizer (`+0.60 [+0.36, +0.85]`).
-- **Sechura MC 1790 vs. Cholón MC 1790 (`n=36` vs. `n=41`):** Indistinguishable at this sample size across 4/5 tokenizers (CIs span 0 on `cl100k_base`, `XLM-R`, `mT5`, and `QuBERTa`); not evidence of equivalence.
-- **Sechura Spanish loans (`n=8`):** Trend only (wide CIs overlapping the Spanish anchor due to `n=8`).
+| Tokenizer | Sechura Native − Spanish (`Δ tok/word`) | Sechura Native − Spanish (`Δ tok/char`) | Sechura MC − Cholón MC (`Δ tok/word`) |
+|---|---:|---:|---:|
+| `o200k_base` | **`+0.52`** [+0.27, +0.78] | **`+0.068`** [+0.029, +0.106] | `+0.47` [+0.03, +0.91] |
+| `cl100k_base` | **`+0.51`** [+0.22, +0.80] | **`+0.068`** [+0.025, +0.112] | `+0.39` [-0.06, +0.86] |
+| `XLM-R` | **`+0.92`** [+0.65, +1.17] | **`+0.150`** [+0.101, +0.199] | `+0.21` [-0.24, +0.67] |
+| `mT5` | **`+0.55`** [+0.28, +0.81] | **`+0.076`** [+0.028, +0.124] | `+0.19` [-0.26, +0.63] |
+| `QuBERTa (QU)` | **`+0.60`** [+0.36, +0.85] | **`+0.089`** [+0.051, +0.131] | `+0.19` [-0.28, +0.66] |
+
+#### C. Paired Within-Stratum Tokenizer Contrasts (Identical Words)
+
+| Stratum | Paired words | `QuBERTa − XLM-R` (`Δ tok/word`) | `QuBERTa − XLM-R` (`Δ tok/char`) | `QuBERTa − mT5` (`Δ tok/char`) |
+|---|---:|---:|---:|---:|
+| Spanish (MC 1790 gloss anchor) | 43 | `+0.302` [+0.116, +0.488] | `+0.0574` [+0.0177, +0.0966] | `-0.0186` [-0.0589, +0.0256] |
+| Sechura — loans (trend, `n=8`) | 8 | `+0.250` [-0.250, +0.750] | `+0.0251` [-0.0446, +0.0844] | `-0.0030` [-0.0875, +0.0857] |
+| **Sechura — Native (N1)** | 76 | `-0.013` [-0.197, +0.158] | `-0.0040` [-0.0367, +0.0296] | `-0.0064` [-0.0393, +0.0255] |
+| **Cholón — MC 1790 Native** | 41 | `+0.024` [-0.195, +0.244] | `-0.0123` [-0.0664, +0.0355] | `-0.0103` [-0.0785, +0.0456] |
+| **Mochica — Lexicon** | 642 | `+0.212` [+0.151, +0.270] | `+0.0363` [+0.0232, +0.0485] | `-0.0219` [-0.0410, -0.0031] |
+| **Puquina — Roots** | 343 | `-0.117` [-0.190, -0.047] | `-0.0184` [-0.0348, -0.0023] | `-0.0221` [-0.0393, -0.0058] |
+
+- **What the data solidly support:** Sechura Native (`n=73`) fragments more than the 1790 Spanish gloss anchor across all 5 tokenizers (all 5 difference CIs exclude 0 in both `tok/word` and `tok/char`). Sechura vs. Cholón (MC 1790) is indistinguishable across 4/5 tokenizers (the marginal `o200k_base` CI `[+0.03, +0.91]` is not treated as a difference across 5 uncorrected tests).
+- **Hypotheses (not causal claims):** Within Puquina roots, `QuBERTa` shows lower fragmentation than `XLM-R` (`Δ tok/char = -0.0184 [-0.0348, -0.0023]`), while within Mochica it shows higher fragmentation (`+0.0363 [+0.0232, +0.0485]`) and within Sechura Native it is null (`-0.0040 [-0.0367, +0.0296]`). These patterns are *consistent with* orthographic/areal hypotheses, but testing causality requires multiple independent Andean tokenizers.
 
 
 ## Primary Sources & Rights
