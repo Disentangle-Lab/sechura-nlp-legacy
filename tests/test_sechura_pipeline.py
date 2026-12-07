@@ -145,3 +145,22 @@ def test_hf_repo_and_dual_license_files() -> None:
     assert (hf_dir / "DATASHEET.md").exists()
     assert (hf_dir / "units" / "train.parquet").exists()
     assert (hf_dir / "comparative_mc1790" / "train.parquet").exists()
+
+
+def test_tokenization_probe_bootstrap_cis_and_stratification() -> None:
+    probe_path = REPO_ROOT / "data" / "processed" / "tokenization_probe_results.json"
+    assert probe_path.exists()
+    probe = json.loads(probe_path.read_text(encoding="utf-8"))
+    assert probe["bootstrap_resamples"] >= 1000
+    assert probe["confidence_level"] == 0.95
+
+    for tok_name in ("o200k_base", "cl100k_base", "char"):
+        strata = probe["tokenizers"][tok_name]["strata"]
+        assert strata["sechura_native"]["n_entries"] == 73
+        assert strata["sechura_loans"]["n_entries"] == 8
+        for s_name, item in strata.items():
+            for metric in ("fertility", "chars_per_token", "fragmentation_rate"):
+                m = item[metric]
+                assert m["ci95_low"] <= m["mean"] <= m["ci95_high"], (
+                    f"CI violation in {tok_name}/{s_name}/{metric}: {m}"
+                )

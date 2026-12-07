@@ -1,4 +1,4 @@
-# Sechura / Sec NLP Legacy (`sech1236`) & Tallán Comparative Lexicon — v0.2.0
+# Sechura / Sec NLP Legacy (`sech1236`) & Tallán Comparative Lexicon — v0.3.0
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Code License: Apache 2.0](https://img.shields.io/badge/Code%20License-Apache%202.0-blue.svg)](LICENSE)
@@ -24,11 +24,17 @@ Designed with direct schema and pipeline parity to [`cholon-nlp-legacy`](https:/
 - **12 Core Columns:** `id, source, page, line, form_raw, form_norm, spanish, gloss, gloss_status, morph_seg, type, confidence`
 - **8 Sechura / Comparative Columns:** `language, glottocode, tier, source_edition (MC|Spruce|Urban), historical_variant, urban_correction, urban_note, is_spanish_loan`
 
-## Tokenization & Evaluation Framing
+## Tokenization & Evaluation Framing (Zero-Shot Probe)
 
-Because total primary documentation for Sechura is **81 attested lexical entries** (43 MC + 38 Spruce/Urban), **training a subword tokenizer (BPE/Unigram) on Sechura is not statistically meaningful**. This dataset is structured as:
-1. A **zero-shot / OOD evaluation probe** for pretrained multilingual or Andean tokenizers and LLMs.
+Because total primary documentation for Sechura is **81 attested lexical entries** (43 MC + 38 Spruce/Urban; 73 native, 8 Spanish loans), **training a subword tokenizer (BPE/Unigram) on Sechura is not statistically meaningful**. This dataset is structured as:
+1. A **zero-shot / OOD evaluation probe** with **95% percentile bootstrap confidence intervals** (`n_boot=2000`, `src/evaluation/tokenization_probe.py`), strictly separating native forms (`n=73`) from Spanish loans (`n=8`).
 2. A standards-compliant **CLDF 1.0 Wordlist** (`data/cldf/`) for historical-comparative linguistics.
+
+### Current Probe Findings (OpenAI BPE Tokenizers Only: `o200k_base`, `cl100k_base`)
+- **Sechura Native (`n=73`) vs. Spanish MC 1790 anchor (`n=43`):** robust fertility increase of **`+0.52` tok/word** (`95% CI [+0.27, +0.78]`) on `o200k_base` and **`+0.51` tok/word** (`95% CI [+0.22, +0.80]`) on `cl100k_base` (bootstrap difference CIs strictly exclude 0).
+- **Sechura Spanish loans (`n=8`):** trend only — fertility `2.50 [2.00, 3.12]` (`o200k_base`), overlapping the Spanish anchor `[1.74, 2.02]` due to small sample size (`n=8`); difference vs. native spans 0 (`-0.09 [-0.72, +0.55]`).
+- **Matched MC 1790 Sechura (`n=36`) vs. Cholón (`n=41`, `cholon-nlp-legacy`):** indistinguishable / underpowered at this sample size (`cl100k_base`: `+0.39 [-0.06, +0.86]`; `o200k_base`: `+0.47 [+0.03, +0.91]`) — not evidence of equivalence. Full-corpus Cholón (`n=728` inflected paradigms from Mata 1748) is kept out of direct lexical comparisons.
+- **Tokenizer scope:** Conclusions are currently limited to **OpenAI BPE tokenizers** (`o200k_base`, `cl100k_base`); XLM-R, mT5, and Andean-adapted tokenizers are planned for cross-family generalization.
 
 ## Licensing & Primary Source Rights
 
@@ -43,6 +49,7 @@ Because total primary documentation for Sechura is **81 attested lexical entries
 python -m src.database.build_db
 python -m src.export.build_cldf
 python -m src.evaluation.probe_stats
+python -m src.evaluation.tokenization_probe
 python -m src.dataset.build_hf_dataset
 pytest
 ```

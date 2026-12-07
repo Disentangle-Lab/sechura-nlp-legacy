@@ -18,5 +18,6 @@ jobs:
       - run: python -m src.database.build_db
       - run: python -m src.export.build_cldf
       - run: python -m src.evaluation.probe_stats
+      - run: python -m src.evaluation.tokenization_probe
       - run: python -m src.dataset.build_hf_dataset
       - run: pytest

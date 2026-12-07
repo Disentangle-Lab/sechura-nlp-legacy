@@ -3,7 +3,7 @@ language:
   - es
   - en
 license: cc-by-4.0
-pretty_name: Sechura / Sec (sech1236) & Tallán Comparative Lexicon (v0.2.0)
+pretty_name: Sechura / Sec (sech1236) & Tallán Comparative Lexicon (v0.3.0)
 size_categories:
   - n<1K
 task_categories:
@@ -33,7 +33,7 @@ configs:
         path: comparative_mc1790/train.parquet
 ---
 
-# Sechura / Sec (`sech1236`) & Tallán Comparative Lexicon — v0.2.0
+# Sechura / Sec (`sech1236`) & Tallán Comparative Lexicon — v0.3.0
 
 A traceable historical lexical database, CLDF Wordlist, versioned orthography normalizer (`v1.0.0`), and zero-shot evaluation probe for **Sechura / Sec** (Glottocode: `sech1236`, extinct language of Piura, northern coast of Peru), paired with parallel **Tallán** comparative data (**Colán** `cola1238` and **Catacaos** `cata1293`) from Martínez Compañón (c. 1782–1790) and Richard Spruce's (1863) Sechura vocabulary critically edited by Matthias Urban (2015, *Lexis*, CC BY 4.0).
 
@@ -41,7 +41,7 @@ A traceable historical lexical database, CLDF Wordlist, versioned orthography no
 - **Code License:** Apache License 2.0 (`LICENSE`)
 - **Pipeline Parity:** Replicates the 12-column schema of `cholon-nlp-legacy` and adds Sechura/comparative provenance columns (`language`, `glottocode`, `tier`, `source_edition`, `historical_variant`, `urban_correction`, `urban_note`, `is_spanish_loan`).
 
-## Current Coverage (v0.2.0 — 167 Total Units)
+## Current Coverage (v0.3.0 — 167 Total Units)
 
 | Language | Glottocode | Tier | Total Units | Native Units | Spanish Loans | Mean Native Length (chars) |
 |---|---|---|---:|---:|---:|---:|
@@ -62,7 +62,26 @@ A traceable historical lexical database, CLDF Wordlist, versioned orthography no
 
 ## Tokenization & Evaluation Scope
 
-With ~43–80 total attested entries across all historical sources, Sechura **cannot** be used to train a subword tokenizer (BPE/Unigram) meaningfully. This corpus is explicitly designed as a **zero-shot evaluation probe** (fertility, fragmentation, and cross-lingual transfer probing on pretrained multilingual or Andean models) and a standardized **CLDF** resource for historical linguistics.
+With ~43–80 total attested entries across all historical sources, Sechura **cannot** be used to train a subword tokenizer (BPE/Unigram) meaningfully. This corpus is explicitly designed as a **zero-shot evaluation probe** (fertility, fragmentation, and cross-lingual transfer probing on pretrained multilingual or Andean models with 95% bootstrap CIs) and a standardized **CLDF** resource for historical linguistics.
+
+### Zero-Shot Tokenization Probe — OpenAI BPE Tokenizers (`o200k_base`, `cl100k_base`; 95% Bootstrap CI, `n_boot=2000`)
+
+> **Scope & statistical caveats:** Findings below apply strictly to **OpenAI BPE tokenizers** (`o200k_base`, `cl100k_base`); generalization requires adding XLM-R, mT5, and Andean-adapted tokenizers in a future release. Full-corpus Cholón (`n=728` inflected paradigms in `cholon-nlp-legacy`) is intentionally kept out of this direct comparison because morphological paradigms are not directly comparable to 40–80-item lexical wordlists.
+
+| Lexical Stratum | Entries | Words | `o200k_base` Fertility (95% CI) | Chars/Token (95% CI) | Split Rate ≥2 tok (95% CI) |
+|---|---:|---:|---:|---:|---:|
+| Spanish (MC 1790 anchor) | 43 | 43 | **1.88** [1.74, 2.02] | 2.81 [2.57, 3.07] | 0.81 [0.70, 0.91] |
+| Sechura — Spanish loans (Nivel 1, n=8) | 8 | 8 | **2.50** [2.00, 3.12] | 2.69 [2.38, 3.10] | 0.88 [0.62, 1.00] |
+| Sechura — Native (Nivel 1) | 73 | 76 | **2.41** [2.21, 2.62] | 2.35 [2.21, 2.49] | 0.87 [0.79, 0.93] |
+| Colán — Native (Nivel 2) | 35 | 36 | **2.22** [1.94, 2.50] | 2.52 [2.32, 2.72] | 0.81 [0.67, 0.92] |
+| Catacaos — Native (Nivel 2) | 33 | 34 | **2.50** [2.18, 2.82] | 2.68 [2.51, 2.85] | 0.85 [0.74, 0.97] |
+| Cholón — MC 1790 Native (`cholon-nlp-legacy`) | 41 | 41 | **2.22** [1.95, 2.51] | 2.52 [2.34, 2.71] | 0.78 [0.63, 0.90] |
+
+**Bootstrap 95% CIs of Fertility Differences (`tok/word`):**
+- **Sechura Native vs. Spanish MC 1790 anchor (robust effect):** `o200k_base` **`+0.52`** `[+0.27, +0.78]`; `cl100k_base` **`+0.51`** `[+0.22, +0.80]` (both 95% difference CIs exclude 0).
+- **Sechura Native vs. Sechura Spanish loans (`n=8`, trend only):** `o200k_base` `-0.09` `[-0.72, +0.55]` — severely underpowered (`n=8`); the loan CI `[2.00, 3.12]` also overlaps the Spanish anchor `[1.74, 2.02]`.
+- **Sechura MC 1790 Native vs. Cholón MC 1790 Native (matched lexical subset):** `o200k_base` `+0.47` [+0.03, +0.91], `cl100k_base` `+0.39` [-0.06, +0.86] — broadly indistinguishable / underpowered at this sample size (`n=36` vs. `n=41`); not evidence of equivalence.
+
 
 ## Primary Sources & Rights
 

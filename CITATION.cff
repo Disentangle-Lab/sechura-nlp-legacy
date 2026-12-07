@@ -7,7 +7,7 @@ authors:
     given-names: Maria
     orcid: "https://orcid.org/0009-0003-0749-4971"
     affiliation: "Disentangle Lab"
-version: 0.2.0
+version: 0.3.0
 date-released: 2026-12-07
 license: Apache-2.0
 repository-code: "https://github.com/Disentangle-Lab/sechura-nlp-legacy"

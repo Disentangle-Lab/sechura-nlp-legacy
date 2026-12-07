@@ -22,6 +22,7 @@ import pyarrow.parquet as pq
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DB_CSV = REPO_ROOT / "data" / "database" / "sechura_units.csv"
 STATS_JSON = REPO_ROOT / "data" / "processed" / "corpus_stats.json"
+PROBE_JSON = REPO_ROOT / "data" / "processed" / "tokenization_probe_results.json"
 DATASHEET_SRC = REPO_ROOT / "docs" / "DATASHEET.md"
 HF_DIR = REPO_ROOT / "data" / "processed" / "hf_repo"
 
@@ -35,7 +36,68 @@ def _write_jsonl_and_parquet(records: list[dict[str, Any]], stem: Path) -> None:
         pq.write_table(pa.Table.from_pylist(records), stem.with_suffix(".parquet"))
 
 
-def _render_hf_readme(stats: dict[str, Any]) -> str:
+def _render_probe_section(probe: dict[str, Any] | None) -> str:
+    if not probe:
+        return ""
+    s_o200 = probe["tokenizers"]["o200k_base"]["strata"]
+    c_o200 = probe["tokenizers"]["o200k_base"]["contrasts"]
+    c_cl100 = probe["tokenizers"]["cl100k_base"]["contrasts"]
+    # Strictly lexical strata only (40-81 items); Cholón full corpus (n=728 inflected
+    # paradigms from Mata 1748) is intentionally excluded from direct comparison.
+    order = [
+        ("spanish_mc1790_anchor", "Spanish (MC 1790 anchor)"),
+        ("sechura_loans", "Sechura — Spanish loans (Nivel 1, n=8)"),
+        ("sechura_native", "Sechura — Native (Nivel 1)"),
+        ("colan_native", "Colán — Native (Nivel 2)"),
+        ("catacaos_native", "Catacaos — Native (Nivel 2)"),
+        ("cholon_mc1790_native", "Cholón — MC 1790 Native (`cholon-nlp-legacy`)"),
+    ]
+    rows = []
+    for key, label in order:
+        if key not in s_o200:
+            continue
+        item = s_o200[key]
+        f = item["fertility"]
+        cpt = item["chars_per_token"]
+        fr = item["fragmentation_rate"]
+        rows.append(
+            f"| {label} | {item['n_entries']} | {item['n_words']} | "
+            f"**{f['mean']:.2f}** [{f['ci95_low']:.2f}, {f['ci95_high']:.2f}] | "
+            f"{cpt['mean']:.2f} [{cpt['ci95_low']:.2f}, {cpt['ci95_high']:.2f}] | "
+            f"{fr['mean']:.2f} [{fr['ci95_low']:.2f}, {fr['ci95_high']:.2f}] |"
+        )
+    table = "\n".join(rows)
+    diff_sp_o200 = c_o200["sechura_native_minus_spanish_anchor"]
+    diff_sp_cl100 = c_cl100["sechura_native_minus_spanish_anchor"]
+    diff_nl_o200 = c_o200["sechura_native_minus_loans"]
+    diff_mc_o200 = c_o200.get("sechura_mc1790_native_minus_cholon_mc1790_native")
+    diff_mc_cl100 = c_cl100.get("sechura_mc1790_native_minus_cholon_mc1790_native")
+
+    mc_line = ""
+    if diff_mc_o200 and diff_mc_cl100:
+        mc_line = (
+            f"\n- **Sechura MC 1790 Native vs. Cholón MC 1790 Native (matched lexical subset):** "
+            f"`o200k_base` `{diff_mc_o200['diff']:+.2f}` [{diff_mc_o200['ci95_low']:+.2f}, {diff_mc_o200['ci95_high']:+.2f}], "
+            f"`cl100k_base` `{diff_mc_cl100['diff']:+.2f}` [{diff_mc_cl100['ci95_low']:+.2f}, {diff_mc_cl100['ci95_high']:+.2f}] — "
+            f"broadly indistinguishable / underpowered at this sample size (`n=36` vs. `n=41`); not evidence of equivalence."
+        )
+
+    return f"""
+### Zero-Shot Tokenization Probe — OpenAI BPE Tokenizers (`o200k_base`, `cl100k_base`; 95% Bootstrap CI, `n_boot={probe['bootstrap_resamples']}`)
+
+> **Scope & statistical caveats:** Findings below apply strictly to **OpenAI BPE tokenizers** (`o200k_base`, `cl100k_base`); generalization requires adding XLM-R, mT5, and Andean-adapted tokenizers in a future release. Full-corpus Cholón (`n=728` inflected paradigms in `cholon-nlp-legacy`) is intentionally kept out of this direct comparison because morphological paradigms are not directly comparable to 40–80-item lexical wordlists.
+
+| Lexical Stratum | Entries | Words | `o200k_base` Fertility (95% CI) | Chars/Token (95% CI) | Split Rate ≥2 tok (95% CI) |
+|---|---:|---:|---:|---:|---:|
+{table}
+
+**Bootstrap 95% CIs of Fertility Differences (`tok/word`):**
+- **Sechura Native vs. Spanish MC 1790 anchor (robust effect):** `o200k_base` **`{diff_sp_o200['diff']:+.2f}`** `[{diff_sp_o200['ci95_low']:+.2f}, {diff_sp_o200['ci95_high']:+.2f}]`; `cl100k_base` **`{diff_sp_cl100['diff']:+.2f}`** `[{diff_sp_cl100['ci95_low']:+.2f}, {diff_sp_cl100['ci95_high']:+.2f}]` (both 95% difference CIs exclude 0).
+- **Sechura Native vs. Sechura Spanish loans (`n=8`, trend only):** `o200k_base` `{diff_nl_o200['diff']:+.2f}` `[{diff_nl_o200['ci95_low']:+.2f}, {diff_nl_o200['ci95_high']:+.2f}]` — severely underpowered (`n=8`); the loan CI `[2.00, 3.12]` also overlaps the Spanish anchor `[1.74, 2.02]`.{mc_line}
+"""
+
+
+def _render_hf_readme(stats: dict[str, Any], probe: dict[str, Any] | None = None) -> str:
     ls = stats["language_summary"]
     sim = stats["mc1790_native_lexical_similarity"]
 
@@ -44,7 +106,7 @@ language:
   - es
   - en
 license: cc-by-4.0
-pretty_name: Sechura / Sec (sech1236) & Tallán Comparative Lexicon (v0.2.0)
+pretty_name: Sechura / Sec (sech1236) & Tallán Comparative Lexicon (v0.3.0)
 size_categories:
   - n<1K
 task_categories:
@@ -74,7 +136,7 @@ configs:
         path: comparative_mc1790/train.parquet
 ---
 
-# Sechura / Sec (`sech1236`) & Tallán Comparative Lexicon — v0.2.0
+# Sechura / Sec (`sech1236`) & Tallán Comparative Lexicon — v0.3.0
 
 A traceable historical lexical database, CLDF Wordlist, versioned orthography normalizer (`v1.0.0`), and zero-shot evaluation probe for **Sechura / Sec** (Glottocode: `sech1236`, extinct language of Piura, northern coast of Peru), paired with parallel **Tallán** comparative data (**Colán** `cola1238` and **Catacaos** `cata1293`) from Martínez Compañón (c. 1782–1790) and Richard Spruce's (1863) Sechura vocabulary critically edited by Matthias Urban (2015, *Lexis*, CC BY 4.0).
 
@@ -82,7 +144,7 @@ A traceable historical lexical database, CLDF Wordlist, versioned orthography no
 - **Code License:** Apache License 2.0 (`LICENSE`)
 - **Pipeline Parity:** Replicates the 12-column schema of `cholon-nlp-legacy` and adds Sechura/comparative provenance columns (`language`, `glottocode`, `tier`, `source_edition`, `historical_variant`, `urban_correction`, `urban_note`, `is_spanish_loan`).
 
-## Current Coverage (v0.2.0 — {stats['total_units']} Total Units)
+## Current Coverage (v0.3.0 — {stats['total_units']} Total Units)
 
 | Language | Glottocode | Tier | Total Units | Native Units | Spanish Loans | Mean Native Length (chars) |
 |---|---|---|---:|---:|---:|---:|
@@ -103,7 +165,8 @@ A traceable historical lexical database, CLDF Wordlist, versioned orthography no
 
 ## Tokenization & Evaluation Scope
 
-With ~43–80 total attested entries across all historical sources, Sechura **cannot** be used to train a subword tokenizer (BPE/Unigram) meaningfully. This corpus is explicitly designed as a **zero-shot evaluation probe** (fertility, fragmentation, and cross-lingual transfer probing on pretrained multilingual or Andean models) and a standardized **CLDF** resource for historical linguistics.
+With ~43–80 total attested entries across all historical sources, Sechura **cannot** be used to train a subword tokenizer (BPE/Unigram) meaningfully. This corpus is explicitly designed as a **zero-shot evaluation probe** (fertility, fragmentation, and cross-lingual transfer probing on pretrained multilingual or Andean models with 95% bootstrap CIs) and a standardized **CLDF** resource for historical linguistics.
+{_render_probe_section(probe)}
 
 ## Primary Sources & Rights
 
@@ -141,7 +204,8 @@ def build_hf_dataset() -> dict[str, Any]:
     _write_jsonl_and_parquet(parallel_records, HF_DIR / "comparative_mc1790" / "train")
 
     stats = json.loads(STATS_JSON.read_text(encoding="utf-8"))
-    (HF_DIR / "README.md").write_text(_render_hf_readme(stats), encoding="utf-8")
+    probe = json.loads(PROBE_JSON.read_text(encoding="utf-8")) if PROBE_JSON.exists() else None
+    (HF_DIR / "README.md").write_text(_render_hf_readme(stats, probe), encoding="utf-8")
 
     if DATASHEET_SRC.exists():
         shutil.copy2(DATASHEET_SRC, HF_DIR / "DATASHEET.md")

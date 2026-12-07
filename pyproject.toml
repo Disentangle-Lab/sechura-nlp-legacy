@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sechura-nlp-legacy"
-version = "0.2.0"
+version = "0.3.0"
 description = "Reproducible computational linguistics dataset, CLDF wordlist, versioned historical orthography normalizer, and zero-shot evaluation probe for Sechura / Sec (Glottocode: sech1236) with parallel Tallán (Colán & Catacaos) comparative lexicon."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -32,8 +32,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+probe = [
+    "tiktoken>=0.7.0",
+]
 dev = [
     "pytest>=8.2.0",
+    "tiktoken>=0.7.0",
 ]
 
 [tool.setuptools.packages.find]
