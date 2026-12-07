@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "release_date": "2026-12-07",
+  "description": "Conservative, deterministic orthography normalization rules for historical Sechura (sech1236) and Tallán (Colán cola1238, Catacaos cata1293) sources. Because the phonological inventories of Sechura and Tallán are not fully reconstructible from ~81 attested items, normalization is intentionally minimal: it preserves diplomatic spelling in form_raw and performs transparent orthographic regularization in form_norm without speculative phonemic collapsing.",
+  "global_pre_rules": [
+    {"id": "G01", "pattern": "\\u00a0", "replacement": " ", "note": "Normalize non-breaking spaces"},
+    {"id": "G02", "pattern": "^\\(([^)]+)\\)$", "replacement": "\\1", "note": "Strip loanword parentheses in normalized form while preserving them in form_raw and is_spanish_loan=true"},
+    {"id": "G03", "pattern": "[’‘]", "replacement": "'", "note": "Normalize typographic apostrophe to ASCII apostrophe (preserving phonetically significant apostrophe in kon'mpar per Urban 2015: 406)"}
+  ],
+  "source_rules": {
+    "martinez_companon_1790": [
+      {"id": "MC01", "pattern": "qu(?=[eiéèêēíìîī])", "replacement": "k", "note": "Spanish qu before front vowel e/i -> k"},
+      {"id": "MC02", "pattern": "cc(?=[aouáàâāóòôōúùûūl])", "replacement": "k", "note": "Colonial geminate cc before back vowel or l -> k (e.g. succla -> sukla, ccol -> kol, tuccicàs -> tukikas)"},
+      {"id": "MC03", "pattern": "c(?=[aouáàâāóòôōúùûū]|$|[^ehi])", "replacement": "k", "note": "Spanish hard c -> k (preserving digraph ch)"},
+      {"id": "MC04", "pattern": "c(?=[eiéèêēíìîī])", "replacement": "s", "note": "Spanish soft c before e/i -> s"},
+      {"id": "MC05", "pattern": "hu(?=[aeiouáàâāéèêēíìîīóòôōúùûū])", "replacement": "w", "note": "Colonial hu + vowel -> w (e.g. alhuaca -> alwaka)"},
+      {"id": "MC06", "pattern": "gu(?=[aáàâā])", "replacement": "w", "note": "Colonial gu before a -> w (e.g. aguâ -> awa, guanararac -> wanararak)"},
+      {"id": "MC07", "pattern": "m\\u0302", "replacement": "m", "note": "Combining circumflex on m (mam̂, hicum̂, puam̂, purum̂) -> m in normalized form (preserved in form_raw)"},
+      {"id": "MC08", "pattern": "ĝ|g\\u0302", "replacement": "g", "note": "Circumflex on g (nuĝ) -> g in normalized form (preserved in form_raw)"},
+      {"id": "MC09", "pattern": "ŝ|s\\u0302", "replacement": "s", "note": "Circumflex on s (tioŝ) -> s in normalized form (preserved in form_raw)"},
+      {"id": "MC10", "pattern": "ŷ|y\\u0302", "replacement": "y", "note": "Circumflex on y (huŷur) -> y in normalized form (preserved in form_raw)"}
+    ],
+    "spruce_1863": [
+      {"id": "SP01", "pattern": "qu(?=[eiéèêēíìîī])", "replacement": "k", "note": "Spanish qu before front vowel e/i -> k"},
+      {"id": "SP02", "pattern": "c(?=[aouáàâāóòôōúùûūl]|$|[^ehi])", "replacement": "k", "note": "Hard c -> k (preserving ch; e.g. recla -> rekla, cucatama -> kukatama, collo -> kollo, ludac -> ludak)"},
+      {"id": "SP03", "pattern": "c(?=[eiéèêēíìîī])", "replacement": "s", "note": "Soft c before e/i -> s"}
+    ]
+  },
+  "global_post_rules": [
+    {"id": "P01", "pattern": "[áàâā]", "replacement": "a", "note": "Strip vowel diacritics in normalized form"},
+    {"id": "P02", "pattern": "[éèêē]", "replacement": "e", "note": "Strip vowel diacritics"},
+    {"id": "P03", "pattern": "[íìîī]", "replacement": "i", "note": "Strip vowel diacritics"},
+    {"id": "P04", "pattern": "[óòôō]", "replacement": "o", "note": "Strip vowel diacritics"},
+    {"id": "P05", "pattern": "[úùûū]", "replacement": "u", "note": "Strip vowel diacritics"},
+    {"id": "P06", "pattern": "\\s+", "replacement": " ", "note": "Collapse repeated whitespace"}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Sechura / Sec NLP Legacy (sech1236) & Tallán Comparative Lexicon: Traceable Historical Database, CLDF Wordlist, Versioned Orthography, and Zero-Shot Evaluation Probe",
+  "upload_type": "dataset",
+  "version": "0.2.0",
+  "description": "Reproducible computational linguistics database (167 verified units: 81 Sechura [43 Martínez Compañón c. 1790 + 38 Richard Spruce 1863 via Matthias Urban 2015] and 86 parallel Tallán comparative units [43 Colán + 43 Catacaos]), CLDF 1.0 Wordlist, versioned conservative historical orthography normalizer (v1.0.0), and zero-shot evaluation probe for Sechura / Sec (Glottocode: sech1236). Code licensed under Apache-2.0; curated dataset compilation and annotations under CC BY 4.0.",
+  "creators": [
+    {
+      "name": "Contreras, Maria",
+      "affiliation": "Disentangle Lab",
+      "orcid": "0009-0003-0749-4971"
+    }
+  ],
+  "keywords": [
+    "Sechura",
+    "Sec",
+    "Tallán",
+    "Colán",
+    "Catacaos",
+    "sech1236",
+    "CLDF",
+    "Extinct languages",
+    "Computational linguistics",
+    "Low-resource NLP",
+    "Historical linguistics",
+    "Evaluation probe",
+    "Hugging Face Datasets"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "10.18800/lexis.201502.005",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/makitty/sechura-nlp-legacy",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/Disentangle-Lab/sechura-nlp-legacy",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

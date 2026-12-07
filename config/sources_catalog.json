@@ -1,0 +1,89 @@
+{
+  "catalog_version": "1.1.0",
+  "languages": {
+    "sechura": {
+      "name": "Sechura",
+      "alt_names": ["Sec", "Sechuran", "Lengua de Sechura"],
+      "iso_639_3": null,
+      "glottocode": "sech1236",
+      "glottolog_level": "language",
+      "family": "Isolate (hypothetical Sechura-Tallán / Sechuran)",
+      "latitude": -5.568969,
+      "longitude": -80.828247,
+      "region": "Sechura, Piura, northern coast of Peru",
+      "status": "Extinct (last documented in 1863 by Richard Spruce)",
+      "tier": "nivel_1_sechura"
+    },
+    "colan": {
+      "name": "Colán",
+      "alt_names": ["Tallán (Colán)"],
+      "iso_639_3": null,
+      "glottocode": "cola1238",
+      "parent_glottocode": "tall1235",
+      "glottolog_level": "dialect",
+      "family": "Tallán (tall1235)",
+      "latitude": -5.003,
+      "longitude": -81.059,
+      "region": "Colán, Paita, Piura, northern coast of Peru",
+      "status": "Extinct",
+      "tier": "nivel_2_tallan_comparative"
+    },
+    "catacaos": {
+      "name": "Catacaos",
+      "alt_names": ["Tallán (Catacaos)"],
+      "iso_639_3": null,
+      "glottocode": "cata1293",
+      "parent_glottocode": "tall1235",
+      "glottolog_level": "dialect",
+      "family": "Tallán (tall1235)",
+      "latitude": -5.267,
+      "longitude": -80.678,
+      "region": "Catacaos, Piura, northern coast of Peru",
+      "status": "Extinct",
+      "tier": "nivel_2_tallan_comparative"
+    }
+  },
+  "sources": {
+    "martinez_companon_1790": {
+      "source_id": "martinez_companon_1790",
+      "source_edition": "MC",
+      "citation": "Martínez Compañón, Baltasar Jaime. c. 1782–1790. Plan que contiene 43 vozes castellanas traducidas a las ocho lenguas que hablan los Yndios de la costa, sierras y montañas del Obispado de Trugillo del Perú. Trujillo del Perú, Vol. II, Estampa IV.",
+      "year": 1790,
+      "license": "Public Domain (pre-1900 manuscript)",
+      "orthography_system": "martinez_companon_1790",
+      "reference_url": "https://www.cervantesvirtual.com/obra-visor/trujillo-del-peru--volumen-ii/html/966bf129-a181-4dd1-996b-ac44db7844e2_6.html",
+      "secondary_edition": "Torero, Alfredo. 2002. Idiomas de los Andes: Lingüística e historia. Lima: IFEA / Editorial Horizonte, pp. 206–212.",
+      "attested_items": {
+        "sechura": 43,
+        "colan": 43,
+        "catacaos": 43
+      },
+      "notes": "43-item comparative wordlist including Sechura (Nivel 1) alongside Colán and Catacaos (Nivel 2 Tallán comparative). Spanish loans are enclosed in parentheses in the canonical edition."
+    },
+    "spruce_1863_urban_2015": {
+      "source_id": "spruce_1863_urban_2015",
+      "source_edition": "Urban",
+      "citation": "Urban, Matthias. 2015. El vocabulario sechurano de Richard Spruce. Lexis, 39(2), 395–413. DOI: 10.18800/lexis.201502.005.",
+      "original_collector": "Spruce, Richard (1863; manuscript preserved at Royal Botanic Gardens, Kew, London, archival call no. RSP/3/1)",
+      "original_title": "XV Collected by Spruce — Words in the language of Morrope, Colan, Eten, Sechura and Catacaos (PRESERVE, PLEASE)",
+      "year": 2015,
+      "original_year": 1863,
+      "doi": "10.18800/lexis.201502.005",
+      "license": "CC BY 4.0 (Open Access, verified via Crossref: http://creativecommons.org/licenses/by/4.0; original 1863 manuscript in Public Domain)",
+      "orthography_system": "spruce_1863",
+      "pdf_url": "https://revistas.pucp.edu.pe/index.php/lexis/article/download/14606/15204",
+      "status": "verified_from_pdf",
+      "attested_items": {
+        "sechura": 38,
+        "unattested_slots": 1
+      },
+      "earlier_editions_compared": [
+        "Von Buchwald, Otto (1918), Boletín de la Sociedad Ecuatoriana de Estudios Históricos Americanos 1(3): 227–236",
+        "Lehmann, Walter (1920), Zentral-Amerika Vol. II: 1084–1085",
+        "Jijón y Caamaño, Jacinto (1945), El Ecuador interandino y occidental antes de la conquista castellana Vol. IV: 755–756",
+        "Rivet, Paul (1949), Journal de la Société des Américanistes de Paris 38: 7–9"
+      ],
+      "notes": "38 attested Sechura entries (+ 1 blank slot 'plantain' without Sechura equivalent, plus 5 Mochica/Chimú column forms) visually verified directly against Urban (2015, Apéndice A pp. 409–411 and Apéndice B manuscript facsimile pp. 412–413)."
+    }
+  }
+}

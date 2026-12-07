@@ -1,0 +1,28 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Scope of this license:
+This CC BY 4.0 license covers ONLY the original compilation, database schema,
+orthography normalization rules, CLDF packaging, evaluation probe outputs,
+and documentation authored by Disentangle Lab / Sechura NLP Legacy Contributors
+under `data/` and `docs/`. It does NOT assert ownership over the prose or
+scholarly text of third-party publications cited herein.
+
+Software source code under `src/`, `tests/`, and build scripts is licensed
+separately under the Apache License, Version 2.0 (see `LICENSE`).
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Primary & Secondary Source Rights and Attribution:
+1. Baltasar Jaime Martínez Compañón (c. 1782–1790), *Trujillo del Perú*,
+   Vol. II, Estampa IV ("Plan que contiene 43 vozes castellanas..."):
+   Public Domain (pre-1900 manuscript).
+2. Richard Spruce (1863), Sechura vocabulary manuscript (Royal Botanic Gardens,
+   Kew, London, archival call no. RSP/3/1): Public Domain (19th-century manuscript).
+3. Matthias Urban (2015), "El vocabulario sechurano de Richard Spruce",
+   *Lexis*, Vol. 39, No. 2, pp. 395–413, DOI: 10.18800/lexis.201502.005:
+   Published Open Access by Pontificia Universidad Católica del Perú (PUCP)
+   under Creative Commons Attribution 4.0 International (CC BY 4.0; verified
+   via Crossref API: http://creativecommons.org/licenses/by/4.0).
+   The fields `urban_correction` and `urban_note` record concise factual
+   paleographic citations and page references rather than verbatim prose blocks
+   from Urban (2015), with explicit attribution to Urban (2015) on every record.

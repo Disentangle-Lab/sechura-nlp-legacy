@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+title: "Sechura / Sec NLP Legacy (sech1236) & Tallán Comparative Lexicon: Traceable Historical Database, CLDF Wordlist, Versioned Orthography, and Zero-Shot Evaluation Probe"
+message: "If you use this corpus, CLDF wordlist, orthography rules, or evaluation probe code, please cite it as below."
+type: dataset
+authors:
+  - family-names: Contreras
+    given-names: Maria
+    orcid: "https://orcid.org/0009-0003-0749-4971"
+    affiliation: "Disentangle Lab"
+version: 0.2.0
+date-released: 2026-12-07
+license: Apache-2.0
+repository-code: "https://github.com/Disentangle-Lab/sechura-nlp-legacy"
+url: "https://huggingface.co/datasets/makitty/sechura-nlp-legacy"
+keywords:
+  - sechura
+  - sec
+  - tallan
+  - colan
+  - catacaos
+  - endangered-languages
+  - extinct-languages
+  - cldf
+  - historical-linguistics
+  - evaluation-probe
+  - tokenization
+references:
+  - type: article
+    authors:
+      - family-names: Urban
+        given-names: Matthias
+    title: "El vocabulario sechurano de Richard Spruce"
+    journal: "Lexis"
+    volume: 39
+    issue: 2
+    start: 395
+    end: 413
+    year: 2015
+    doi: "10.18800/lexis.201502.005"
+  - type: book
+    authors:
+      - family-names: Torero
+        given-names: Alfredo
+    title: "Idiomas de los Andes: Lingüística e historia"
+    publisher:
+      name: "IFEA / Editorial Horizonte"
+    year: 2002

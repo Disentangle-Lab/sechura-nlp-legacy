@@ -1,0 +1,54 @@
+{
+  "total_units": 167,
+  "units_by_source": {
+    "martinez_companon_1790": 129,
+    "spruce_1863_urban_2015": 38
+  },
+  "units_by_tier": {
+    "nivel_1_sechura": 81,
+    "nivel_2_tallan_comparative": 86
+  },
+  "language_summary": {
+    "sechura": {
+      "total_units": 81,
+      "native_units": 73,
+      "spanish_loans": 8,
+      "unique_norm_forms": 80,
+      "mean_native_char_length": 5.62
+    },
+    "colan": {
+      "total_units": 43,
+      "native_units": 35,
+      "spanish_loans": 8,
+      "unique_norm_forms": 40,
+      "mean_native_char_length": 5.57
+    },
+    "catacaos": {
+      "total_units": 43,
+      "native_units": 33,
+      "spanish_loans": 10,
+      "unique_norm_forms": 43,
+      "mean_native_char_length": 6.76
+    }
+  },
+  "spruce_urban_summary": {
+    "attested_entries": 38,
+    "unattested_ms_slots": 1,
+    "entries_with_urban_correction_or_alt": 23
+  },
+  "mc1790_native_lexical_similarity": {
+    "sechura_vs_colan": {
+      "compared_native_pairs": 34,
+      "mean_normalized_levenshtein_sim": 0.1952
+    },
+    "sechura_vs_catacaos": {
+      "compared_native_pairs": 31,
+      "mean_normalized_levenshtein_sim": 0.2025
+    },
+    "colan_vs_catacaos": {
+      "compared_native_pairs": 30,
+      "mean_normalized_levenshtein_sim": 0.5085
+    }
+  },
+  "tokenization_policy": "Evaluation probe only: 81 attested Sechura items (43 MC + 38 Spruce/Urban) are insufficient to train a statistically meaningful BPE/Unigram tokenizer. Use this corpus as a zero-shot/OOD probe for pretrained multilingual or Andean tokenizers and LLMs."
+}

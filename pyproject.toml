@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sechura-nlp-legacy"
+version = "0.2.0"
+description = "Reproducible computational linguistics dataset, CLDF wordlist, versioned historical orthography normalizer, and zero-shot evaluation probe for Sechura / Sec (Glottocode: sech1236) with parallel Tallán (Colán & Catacaos) comparative lexicon."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [
+    { name = "Disentangle Lab / Sechura NLP Legacy Contributors" }
+]
+keywords = [
+    "sechura",
+    "sec",
+    "tallan",
+    "colan",
+    "catacaos",
+    "andean-languages",
+    "peruvian-north-coast",
+    "extinct-languages",
+    "low-resource-nlp",
+    "cldf",
+    "historical-linguistics",
+    "evaluation-probe",
+]
+dependencies = [
+    "pydantic>=2.7.0",
+    "pyarrow>=16.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v"

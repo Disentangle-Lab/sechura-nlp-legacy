@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev]"
+      - run: python -m src.database.build_db
+      - run: python -m src.export.build_cldf
+      - run: python -m src.evaluation.probe_stats
+      - run: python -m src.dataset.build_hf_dataset
+      - run: pytest
