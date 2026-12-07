@@ -39,61 +39,72 @@ def _write_jsonl_and_parquet(records: list[dict[str, Any]], stem: Path) -> None:
 def _render_probe_section(probe: dict[str, Any] | None) -> str:
     if not probe:
         return ""
-    s_o200 = probe["tokenizers"]["o200k_base"]["strata"]
-    c_o200 = probe["tokenizers"]["o200k_base"]["contrasts"]
-    c_cl100 = probe["tokenizers"]["cl100k_base"]["contrasts"]
-    # Strictly lexical strata only (40-81 items); Cholón full corpus (n=728 inflected
-    # paradigms from Mata 1748) is intentionally excluded from direct comparison.
-    order = [
-        ("spanish_mc1790_anchor", "Spanish (MC 1790 anchor)"),
-        ("sechura_loans", "Sechura — Spanish loans (Nivel 1, n=8)"),
-        ("sechura_native", "Sechura — Native (Nivel 1)"),
-        ("colan_native", "Colán — Native (Nivel 2)"),
-        ("catacaos_native", "Catacaos — Native (Nivel 2)"),
-        ("cholon_mc1790_native", "Cholón — MC 1790 Native (`cholon-nlp-legacy`)"),
+    tok_order = [
+        ("o200k_base", "`o200k_base`"),
+        ("cl100k_base", "`cl100k_base`"),
+        ("xlm-roberta-base", "`XLM-R`"),
+        ("google/mt5-base", "`mT5`"),
+        ("Llamacha/pos_quechua", "`QuBERTa (QU)`"),
     ]
-    rows = []
-    for key, label in order:
-        if key not in s_o200:
-            continue
-        item = s_o200[key]
-        f = item["fertility"]
-        cpt = item["chars_per_token"]
-        fr = item["fragmentation_rate"]
-        rows.append(
-            f"| {label} | {item['n_entries']} | {item['n_words']} | "
-            f"**{f['mean']:.2f}** [{f['ci95_low']:.2f}, {f['ci95_high']:.2f}] | "
-            f"{cpt['mean']:.2f} [{cpt['ci95_low']:.2f}, {cpt['ci95_high']:.2f}] | "
-            f"{fr['mean']:.2f} [{fr['ci95_low']:.2f}, {fr['ci95_high']:.2f}] |"
-        )
-    table = "\n".join(rows)
-    diff_sp_o200 = c_o200["sechura_native_minus_spanish_anchor"]
-    diff_sp_cl100 = c_cl100["sechura_native_minus_spanish_anchor"]
-    diff_nl_o200 = c_o200["sechura_native_minus_loans"]
-    diff_mc_o200 = c_o200.get("sechura_mc1790_native_minus_cholon_mc1790_native")
-    diff_mc_cl100 = c_cl100.get("sechura_mc1790_native_minus_cholon_mc1790_native")
+    available_toks = [(k, lbl) for k, lbl in tok_order if k in probe["tokenizers"]]
+    header_cols = " | ".join(lbl for _, lbl in available_toks)
+    sep_cols = " | ".join("---:" for _ in available_toks)
 
-    mc_line = ""
-    if diff_mc_o200 and diff_mc_cl100:
-        mc_line = (
-            f"\n- **Sechura MC 1790 Native vs. Cholón MC 1790 Native (matched lexical subset):** "
-            f"`o200k_base` `{diff_mc_o200['diff']:+.2f}` [{diff_mc_o200['ci95_low']:+.2f}, {diff_mc_o200['ci95_high']:+.2f}], "
-            f"`cl100k_base` `{diff_mc_cl100['diff']:+.2f}` [{diff_mc_cl100['ci95_low']:+.2f}, {diff_mc_cl100['ci95_high']:+.2f}] — "
-            f"broadly indistinguishable / underpowered at this sample size (`n=36` vs. `n=41`); not evidence of equivalence."
+    strata_order = [
+        ("spanish_mc1790_anchor", "Spanish (MC 1790 anchor)"),
+        ("sechura_loans", "Sechura — loans (n=8, trend)"),
+        ("sechura_native", "**Sechura — Native (N1)**"),
+        ("cholon_mc1790_native", "**Cholón — MC 1790 Native**"),
+        ("mochica_lexicon", "**Mochica — Lexicon**"),
+        ("puquina_lexicon", "**Puquina — Roots**"),
+    ]
+
+    ref_s = probe["tokenizers"][available_toks[0][0]]["strata"]
+    rows = []
+    for s_key, s_label in strata_order:
+        if s_key not in ref_s:
+            continue
+        n_ent = ref_s[s_key]["n_entries"]
+        cells = []
+        for t_key, _ in available_toks:
+            f = probe["tokenizers"][t_key]["strata"][s_key]["fertility"]
+            cells.append(f"**{f['mean']:.2f}** [{f['ci95_low']:.2f}, {f['ci95_high']:.2f}]")
+        rows.append(f"| {s_label} | {n_ent} | " + " | ".join(cells) + " |")
+    table = "\n".join(rows)
+
+    diff_rows = []
+    for t_key, t_lbl in available_toks:
+        c = probe["tokenizers"][t_key]["contrasts"]
+        d_sp = c["sechura_native_minus_spanish_anchor"]
+        d_ch = c.get("sechura_mc1790_native_minus_cholon_mc1790_native")
+        ch_str = (
+            f"`{d_ch['diff']:+.2f}` [{d_ch['ci95_low']:+.2f}, {d_ch['ci95_high']:+.2f}]"
+            if d_ch
+            else "—"
         )
+        diff_rows.append(
+            f"| {t_lbl} | **`{d_sp['diff']:+.2f}`** [{d_sp['ci95_low']:+.2f}, {d_sp['ci95_high']:+.2f}] | {ch_str} |"
+        )
+    diff_table = "\n".join(diff_rows)
 
     return f"""
-### Zero-Shot Tokenization Probe — OpenAI BPE Tokenizers (`o200k_base`, `cl100k_base`; 95% Bootstrap CI, `n_boot={probe['bootstrap_resamples']}`)
+### Zero-Shot Multi-Family Tokenization Probe — 4 Extinct Peruvian Languages (95% Bootstrap CI, `n_boot={probe['bootstrap_resamples']}`)
 
-> **Scope & statistical caveats:** Findings below apply strictly to **OpenAI BPE tokenizers** (`o200k_base`, `cl100k_base`); generalization requires adding XLM-R, mT5, and Andean-adapted tokenizers in a future release. Full-corpus Cholón (`n=728` inflected paradigms in `cholon-nlp-legacy`) is intentionally kept out of this direct comparison because morphological paradigms are not directly comparable to 40–80-item lexical wordlists.
+Probed across **3 tokenizer families** (zero-shot, no training on Sechura): **OpenAI BPE** (`o200k_base`, `cl100k_base`), **SentencePiece Unigram** (`xlm-roberta-base` [MIT], `google/mt5-base` [Apache-2.0]), and **Andean Southern Quechua BPE** (`Llamacha/pos_quechua` [Apache-2.0]). Full-corpus Cholón (`n=728` inflected paradigms) is excluded from direct lexical comparison.
 
-| Lexical Stratum | Entries | Words | `o200k_base` Fertility (95% CI) | Chars/Token (95% CI) | Split Rate ≥2 tok (95% CI) |
-|---|---:|---:|---:|---:|---:|
+| Lexical Stratum | `n` | {header_cols} |
+|---|---:|{sep_cols}|
 {table}
 
-**Bootstrap 95% CIs of Fertility Differences (`tok/word`):**
-- **Sechura Native vs. Spanish MC 1790 anchor (robust effect):** `o200k_base` **`{diff_sp_o200['diff']:+.2f}`** `[{diff_sp_o200['ci95_low']:+.2f}, {diff_sp_o200['ci95_high']:+.2f}]`; `cl100k_base` **`{diff_sp_cl100['diff']:+.2f}`** `[{diff_sp_cl100['ci95_low']:+.2f}, {diff_sp_cl100['ci95_high']:+.2f}]` (both 95% difference CIs exclude 0).
-- **Sechura Native vs. Sechura Spanish loans (`n=8`, trend only):** `o200k_base` `{diff_nl_o200['diff']:+.2f}` `[{diff_nl_o200['ci95_low']:+.2f}, {diff_nl_o200['ci95_high']:+.2f}]` — severely underpowered (`n=8`); the loan CI `[2.00, 3.12]` also overlaps the Spanish anchor `[1.74, 2.02]`.{mc_line}
+#### Bootstrap 95% CIs of Fertility Differences (`tok/word`)
+
+| Tokenizer | Sechura Native − Spanish MC 1790 | Sechura MC 1790 − Cholón MC 1790 |
+|---|---:|---:|
+{diff_table}
+
+- **Robust across all 5 tokenizers (3 families):** Sechura Native (`n=73`) incurs a statistically positive fertility penalty over the Spanish MC 1790 anchor (`+0.51` to `+0.92` tok/word; all five 95% difference CIs strictly exclude 0), including under an Andean Quechua tokenizer (`+0.60 [+0.36, +0.85]`).
+- **Sechura MC 1790 vs. Cholón MC 1790 (`n=36` vs. `n=41`):** Indistinguishable at this sample size across 4/5 tokenizers (CIs span 0 on `cl100k_base`, `XLM-R`, `mT5`, and `QuBERTa`); not evidence of equivalence.
+- **Sechura Spanish loans (`n=8`):** Trend only (wide CIs overlapping the Spanish anchor due to `n=8`).
 """
 
 
@@ -106,7 +117,7 @@ language:
   - es
   - en
 license: cc-by-4.0
-pretty_name: Sechura / Sec (sech1236) & Tallán Comparative Lexicon (v0.3.0)
+pretty_name: Sechura / Sec (sech1236) & Tallán Comparative Lexicon (v0.4.0)
 size_categories:
   - n<1K
 task_categories:
@@ -136,7 +147,7 @@ configs:
         path: comparative_mc1790/train.parquet
 ---
 
-# Sechura / Sec (`sech1236`) & Tallán Comparative Lexicon — v0.3.0
+# Sechura / Sec (`sech1236`) & Tallán Comparative Lexicon — v0.4.0
 
 A traceable historical lexical database, CLDF Wordlist, versioned orthography normalizer (`v1.0.0`), and zero-shot evaluation probe for **Sechura / Sec** (Glottocode: `sech1236`, extinct language of Piura, northern coast of Peru), paired with parallel **Tallán** comparative data (**Colán** `cola1238` and **Catacaos** `cata1293`) from Martínez Compañón (c. 1782–1790) and Richard Spruce's (1863) Sechura vocabulary critically edited by Matthias Urban (2015, *Lexis*, CC BY 4.0).
 
@@ -146,7 +157,7 @@ A traceable historical lexical database, CLDF Wordlist, versioned orthography no
 - **Code License:** Apache License 2.0 (`LICENSE`)
 - **Pipeline Parity:** Replicates the 12-column schema of `cholon-nlp-legacy` and adds Sechura/comparative provenance columns (`language`, `glottocode`, `tier`, `source_edition`, `historical_variant`, `urban_correction`, `urban_note`, `is_spanish_loan`).
 
-## Current Coverage (v0.3.0 — {stats['total_units']} Total Units)
+## Current Coverage (v0.4.0 — {stats['total_units']} Total Units)
 
 | Language | Glottocode | Tier | Total Units | Native Units | Spanish Loans | Mean Native Length (chars) |
 |---|---|---|---:|---:|---:|---:|

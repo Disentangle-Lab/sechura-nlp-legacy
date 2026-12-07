@@ -1,4 +1,4 @@
-# Sechura / Sec NLP Legacy (`sech1236`) & Tallán Comparative Lexicon — v0.3.0
+# Sechura / Sec NLP Legacy (`sech1236`) & Tallán Comparative Lexicon — v0.4.0
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24949559.svg)](https://doi.org/10.5281/zenodo.24949559)
 [![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-makitty%2Fsechura--nlp--legacy-yellow)](https://huggingface.co/datasets/makitty/sechura-nlp-legacy)
@@ -35,11 +35,23 @@ Because total primary documentation for Sechura is **81 attested lexical entries
 1. A **zero-shot / OOD evaluation probe** with **95% percentile bootstrap confidence intervals** (`n_boot=2000`, `src/evaluation/tokenization_probe.py`), strictly separating native forms (`n=73`) from Spanish loans (`n=8`).
 2. A standards-compliant **CLDF 1.0 Wordlist** (`data/cldf/`) for historical-comparative linguistics.
 
-### Current Probe Findings (OpenAI BPE Tokenizers Only: `o200k_base`, `cl100k_base`)
-- **Sechura Native (`n=73`) vs. Spanish MC 1790 anchor (`n=43`):** robust fertility increase of **`+0.52` tok/word** (`95% CI [+0.27, +0.78]`) on `o200k_base` and **`+0.51` tok/word** (`95% CI [+0.22, +0.80]`) on `cl100k_base` (bootstrap difference CIs strictly exclude 0).
-- **Sechura Spanish loans (`n=8`):** trend only — fertility `2.50 [2.00, 3.12]` (`o200k_base`), overlapping the Spanish anchor `[1.74, 2.02]` due to small sample size (`n=8`); difference vs. native spans 0 (`-0.09 [-0.72, +0.55]`).
-- **Matched MC 1790 Sechura (`n=36`) vs. Cholón (`n=41`, `cholon-nlp-legacy`):** indistinguishable / underpowered at this sample size (`cl100k_base`: `+0.39 [-0.06, +0.86]`; `o200k_base`: `+0.47 [+0.03, +0.91]`) — not evidence of equivalence. Full-corpus Cholón (`n=728` inflected paradigms from Mata 1748) is kept out of direct lexical comparisons.
-- **Tokenizer scope:** Conclusions are currently limited to **OpenAI BPE tokenizers** (`o200k_base`, `cl100k_base`); XLM-R, mT5, and Andean-adapted tokenizers are planned for cross-family generalization.
+### Multi-Family 4-Language Probe Results (95% Bootstrap CI, `n_boot=2000`)
+
+Evaluated across **3 tokenizer families**: OpenAI BPE (`o200k_base`, `cl100k_base`), SentencePiece Unigram (`xlm-roberta-base` [MIT], `google/mt5-base` [Apache-2.0]), and Andean Southern Quechua BPE (`Llamacha/pos_quechua` [Apache-2.0]). Full-corpus Cholón (`n=728` inflected paradigms) is excluded from direct lexical comparison.
+
+| Lexical Stratum | `n` | `o200k_base` | `cl100k_base` | `XLM-R` | `mT5` | `QuBERTa (QU)` |
+|---|---:|---:|---:|---:|---:|---:|
+| Spanish (MC 1790 anchor) | 43 | **1.88** [1.74, 2.02] | **2.07** [1.88, 2.28] | **1.37** [1.23, 1.53] | **1.77** [1.58, 1.95] | **1.67** [1.53, 1.81] |
+| Sechura — loans (trend, `n=8`) | 8 | **2.50** [2.00, 3.12] | **2.50** [1.88, 3.38] | **2.25** [1.75, 2.88] | **2.38** [1.88, 2.88] | **2.50** [1.88, 3.38] |
+| **Sechura — Native (N1)** | 73 | **2.41** [2.21, 2.62] | **2.58** [2.37, 2.80] | **2.29** [2.08, 2.50] | **2.32** [2.11, 2.54] | **2.28** [2.08, 2.47] |
+| **Cholón — MC 1790 Native** | 41 | **2.22** [1.95, 2.51] | **2.44** [2.12, 2.76] | **2.34** [2.05, 2.66] | **2.34** [2.05, 2.66] | **2.37** [2.02, 2.73] |
+| **Mochica — Lexicon** | 507 | **2.65** [2.54, 2.76] | **2.83** [2.71, 2.94] | **2.80** [2.69, 2.91] | **2.98** [2.87, 3.10] | **3.01** [2.88, 3.13] |
+| **Puquina — Roots** | 321 | **1.97** [1.90, 2.05] | **2.14** [2.06, 2.22] | **1.93** [1.84, 2.01] | **1.92** [1.84, 2.00] | **1.81** [1.73, 1.89] |
+
+**Bootstrap 95% CIs of Fertility Differences (`tok/word`):**
+- **Sechura Native − Spanish MC 1790 (robust across all 5 tokenizers):** `o200k_base` **`+0.52`** `[+0.27, +0.78]`, `cl100k_base` **`+0.51`** `[+0.22, +0.80]`, `XLM-R` **`+0.92`** `[+0.65, +1.17]`, `mT5` **`+0.55`** `[+0.28, +0.81]`, `QuBERTa (QU)` **`+0.60`** `[+0.36, +0.85]`.
+- **Sechura MC 1790 − Cholón MC 1790 (`n=36` vs. `n=41`):** indistinguishable at this `n` on 4/5 tokenizers (`cl100k_base` `+0.39 [-0.06, +0.86]`, `XLM-R` `+0.21 [-0.24, +0.67]`, `mT5` `+0.19 [-0.26, +0.63]`, `QuBERTa` `+0.19 [-0.28, +0.66]`; `o200k_base` `+0.47 [+0.03, +0.91]`).
+- **Areal transfer check (`QuBERTa (QU)`):** Southern Quechua BPE lowers fertility on **Puquina** roots (`1.81 [1.73, 1.89]`, Altiplano contact zone), increases it on **Mochica** (`3.01 [2.88, 3.13]`), and provides no transfer gain on **Sechura** (`2.28 [2.08, 2.47]`).
 
 ## Licensing & Primary Source Rights
 
