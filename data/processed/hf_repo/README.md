@@ -86,13 +86,13 @@ With ~43–80 total attested entries across all historical sources, Sechura **ca
 
 #### B. Between-Stratum Bootstrap 95% Difference CIs
 
-| Tokenizer | Sechura Native − Spanish (`Δ tok/word`) | Sechura Native − Spanish (`Δ tok/char`) | Sechura MC − Cholón MC (`Δ tok/word`) |
-|---|---:|---:|---:|
-| `o200k_base` | **`+0.52`** [+0.27, +0.78] | **`+0.068`** [+0.029, +0.106] | `+0.47` [+0.03, +0.91] |
-| `cl100k_base` | **`+0.51`** [+0.22, +0.80] | **`+0.068`** [+0.025, +0.112] | `+0.39` [-0.06, +0.86] |
-| `XLM-R` | **`+0.92`** [+0.65, +1.17] | **`+0.150`** [+0.101, +0.199] | `+0.21` [-0.24, +0.67] |
-| `mT5` | **`+0.55`** [+0.28, +0.81] | **`+0.076`** [+0.028, +0.124] | `+0.19` [-0.26, +0.63] |
-| `QuBERTa (QU)` | **`+0.60`** [+0.36, +0.85] | **`+0.089`** [+0.051, +0.131] | `+0.19` [-0.28, +0.66] |
+| Tokenizer | Sechura Native − Spanish (`Δ tok/word`) | Sechura Native − Spanish (`Δ tok/char`) | Sechura Native − Spanish (`Δ tok/byte`, NFC) | Sechura MC − Cholón MC (`Δ tok/word`) |
+|---|---:|---:|---:|---:|
+| `o200k_base` | **`+0.52`** [+0.27, +0.78] | **`+0.068`** [+0.029, +0.106] | **`+0.063`** [+0.029, +0.096] | `+0.47` [+0.03, +0.91] |
+| `cl100k_base` | **`+0.51`** [+0.22, +0.80] | **`+0.068`** [+0.025, +0.112] | **`+0.066`** [+0.029, +0.103] | `+0.39` [-0.06, +0.86] |
+| `XLM-R` | **`+0.92`** [+0.65, +1.17] | **`+0.150`** [+0.101, +0.199] | **`+0.139`** [+0.097, +0.181] | `+0.21` [-0.24, +0.67] |
+| `mT5` | **`+0.55`** [+0.28, +0.81] | **`+0.076`** [+0.028, +0.124] | **`+0.071`** [+0.028, +0.114] | `+0.19` [-0.26, +0.63] |
+| `QuBERTa (QU)` | **`+0.60`** [+0.36, +0.85] | **`+0.089`** [+0.051, +0.131] | **`+0.084`** [+0.047, +0.125] | `+0.19` [-0.28, +0.66] |
 
 #### C. Paired Within-Stratum Tokenizer Contrasts (Identical Words)
 
@@ -105,8 +105,8 @@ With ~43–80 total attested entries across all historical sources, Sechura **ca
 | **Mochica — Lexicon** | 642 | `+0.212` [+0.151, +0.270] | `+0.0363` [+0.0232, +0.0485] | `-0.0219` [-0.0410, -0.0031] |
 | **Puquina — Roots** | 343 | `-0.117` [-0.190, -0.047] | `-0.0184` [-0.0348, -0.0023] | `-0.0221` [-0.0393, -0.0058] |
 
-- **What the data solidly support:** Sechura Native (`n=73`) fragments more than the 1790 Spanish gloss anchor across all 5 tokenizers (all 5 difference CIs exclude 0 in both `tok/word` and `tok/char`). Sechura vs. Cholón (MC 1790) is indistinguishable across 4/5 tokenizers (the marginal `o200k_base` CI `[+0.03, +0.91]` is not treated as a difference across 5 uncorrected tests).
-- **Hypotheses (not causal claims):** Within Puquina roots, `QuBERTa` shows lower fragmentation than `XLM-R` (`Δ tok/char = -0.0184 [-0.0348, -0.0023]`), while within Mochica it shows higher fragmentation (`+0.0363 [+0.0232, +0.0485]`) and within Sechura Native it is null (`-0.0040 [-0.0367, +0.0296]`). These patterns are *consistent with* orthographic/areal hypotheses, but testing causality requires multiple independent Andean tokenizers.
+- **What the data solidly support:** Sechura Native (`n=73`) fragments more than the 1790 Spanish gloss anchor across all 5 tokenizers; this penalty **persists after controlling for both character length (`tok/char`) and UTF-8 NFC byte length (`tok/byte`)** (all 5 difference CIs exclude 0), though orthographic punctuation/diacritics (e.g. `kon'mpar`, `ñ`) may still contribute to subword splits. Sechura vs. Cholón (MC 1790) is indistinguishable across 4/5 tokenizers (the marginal `o200k_base` CI `[+0.03, +0.91]` is not treated as a difference across 5 uncorrected tests).
+- **Small paired effect sizes & hypotheses (not causal claims):** Paired within-stratum `QuBERTa − XLM-R` differences are **small in practical magnitude** (`0.02`–`0.04 tok/char`, i.e., `~0.1`–`0.2` tokens per 5-character word): in Puquina roots (`-0.0184 [-0.0348, -0.0023]`), the upper CI bound nearly touches `0`; in Mochica (`+0.0363 [+0.0232, +0.0485]`); in Sechura Native (`-0.0040 [-0.0367, +0.0296]`, null). These patterns are *consistent with* orthographic/areal hypotheses, but testing causality requires multiple independent Andean tokenizers.
 
 
 ## Primary Sources & Rights

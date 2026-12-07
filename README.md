@@ -49,9 +49,9 @@ Evaluated across **3 tokenizer families**: OpenAI BPE (`o200k_base`, `cl100k_bas
 | **Puquina — Roots** | 321 | 4.68 | **0.428** [0.418, 0.440] | **0.419** [0.406, 0.433] | **0.401** [0.387, 0.415] | `-0.0184` `[-0.0348, -0.0023]` |
 
 **Calibrated interpretation & limitations:**
-- **Solid finding:** Sechura Native (`n=73`) fragments significantly more than the 1790 Spanish gloss anchor across all 5 tokenizers (`Δ tok/word` from `+0.51` to `+0.92`; all 5 difference CIs exclude 0 in both `tok/word` and `tok/char`).
+- **Solid finding:** Sechura Native (`n=73`) fragments more than the 1790 Spanish gloss anchor across all 5 tokenizers (`Δ tok/word` from `+0.51` to `+0.92`); this penalty **persists after controlling for character length (`tok/char`) and UTF-8 NFC byte length (`tok/byte`: `+0.063` to `+0.139`, all 5 CIs excluding 0)**, while noting that orthographic diacritics/apostrophes (e.g. `kon'mpar`, `ñ`) may still affect subword splits.
 - **Sechura vs. Cholón (MC 1790):** Indistinguishable in 4/5 tokenizers; the marginal `o200k_base` CI (`+0.47 [+0.03, +0.91]`) is not presented as a difference under 5 uncorrected tests.
-- **Hypotheses (not causal claims):** Within-stratum paired contrasts show `QuBERTa` fragmenting Puquina roots less than `XLM-R` (`-0.0184 tok/char`) and Mochica more (`+0.0363 tok/char`), with a null effect in Sechura (`-0.0040`). This is *consistent with* orthographic/areal hypotheses, but a single Quechua tokenizer cannot separate areal affinity from model corpus size/domain.
+- **Small paired effect sizes & hypotheses (not causal claims):** Within-stratum paired `QuBERTa − XLM-R` effects are **small in practical magnitude** (`0.02`–`0.04 tok/char`, roughly `0.1`–`0.2` tokens per 5-character word): in Puquina roots (`-0.0184 [-0.0348, -0.0023]`), the upper CI bound nearly touches `0`; in Mochica (`+0.0363 [+0.0232, +0.0485]`); in Sechura Native (`-0.0040`, null). This is *consistent with* orthographic/areal hypotheses, but a single Quechua tokenizer cannot separate areal affinity from model corpus size/domain.
 - **Spanish anchor limitation:** The Spanish anchor is a 1790 single-word gloss list (Martínez Compañón), not a general modern Spanish corpus.
 
 ## Licensing & Primary Source Rights

@@ -77,8 +77,10 @@ def _render_probe_section(probe: dict[str, Any] | None) -> str:
     for t_key, t_lbl in available_toks:
         c_f = probe["tokenizers"][t_key]["contrasts"]
         c_t = probe["tokenizers"][t_key]["contrasts_tokens_per_char"]
+        c_b = probe["tokenizers"][t_key]["contrasts_tokens_per_byte"]
         df_sp = c_f["sechura_native_minus_spanish_anchor"]
         dt_sp = c_t["sechura_native_minus_spanish_anchor"]
+        db_sp = c_b["sechura_native_minus_spanish_anchor"]
         df_ch = c_f.get("sechura_mc1790_native_minus_cholon_mc1790_native")
         ch_str = (
             f"`{df_ch['diff']:+.2f}` [{df_ch['ci95_low']:+.2f}, {df_ch['ci95_high']:+.2f}]"
@@ -87,7 +89,8 @@ def _render_probe_section(probe: dict[str, Any] | None) -> str:
         )
         diff_rows.append(
             f"| {t_lbl} | **`{df_sp['diff']:+.2f}`** [{df_sp['ci95_low']:+.2f}, {df_sp['ci95_high']:+.2f}] | "
-            f"**`{dt_sp['diff']:+.3f}`** [{dt_sp['ci95_low']:+.3f}, {dt_sp['ci95_high']:+.3f}] | {ch_str} |"
+            f"**`{dt_sp['diff']:+.3f}`** [{dt_sp['ci95_low']:+.3f}, {dt_sp['ci95_high']:+.3f}] | "
+            f"**`{db_sp['diff']:+.3f}`** [{db_sp['ci95_low']:+.3f}, {db_sp['ci95_high']:+.3f}] | {ch_str} |"
         )
     diff_table = "\n".join(diff_rows)
 
@@ -123,8 +126,8 @@ def _render_probe_section(probe: dict[str, Any] | None) -> str:
 
 #### B. Between-Stratum Bootstrap 95% Difference CIs
 
-| Tokenizer | Sechura Native − Spanish (`Δ tok/word`) | Sechura Native − Spanish (`Δ tok/char`) | Sechura MC − Cholón MC (`Δ tok/word`) |
-|---|---:|---:|---:|
+| Tokenizer | Sechura Native − Spanish (`Δ tok/word`) | Sechura Native − Spanish (`Δ tok/char`) | Sechura Native − Spanish (`Δ tok/byte`, NFC) | Sechura MC − Cholón MC (`Δ tok/word`) |
+|---|---:|---:|---:|---:|
 {diff_table}
 
 #### C. Paired Within-Stratum Tokenizer Contrasts (Identical Words)
@@ -133,8 +136,8 @@ def _render_probe_section(probe: dict[str, Any] | None) -> str:
 |---|---:|---:|---:|---:|
 {paired_table}
 
-- **What the data solidly support:** Sechura Native (`n=73`) fragments more than the 1790 Spanish gloss anchor across all 5 tokenizers (all 5 difference CIs exclude 0 in both `tok/word` and `tok/char`). Sechura vs. Cholón (MC 1790) is indistinguishable across 4/5 tokenizers (the marginal `o200k_base` CI `[+0.03, +0.91]` is not treated as a difference across 5 uncorrected tests).
-- **Hypotheses (not causal claims):** Within Puquina roots, `QuBERTa` shows lower fragmentation than `XLM-R` (`Δ tok/char = -0.0184 [-0.0348, -0.0023]`), while within Mochica it shows higher fragmentation (`+0.0363 [+0.0232, +0.0485]`) and within Sechura Native it is null (`-0.0040 [-0.0367, +0.0296]`). These patterns are *consistent with* orthographic/areal hypotheses, but testing causality requires multiple independent Andean tokenizers.
+- **What the data solidly support:** Sechura Native (`n=73`) fragments more than the 1790 Spanish gloss anchor across all 5 tokenizers; this penalty **persists after controlling for both character length (`tok/char`) and UTF-8 NFC byte length (`tok/byte`)** (all 5 difference CIs exclude 0), though orthographic punctuation/diacritics (e.g. `kon'mpar`, `ñ`) may still contribute to subword splits. Sechura vs. Cholón (MC 1790) is indistinguishable across 4/5 tokenizers (the marginal `o200k_base` CI `[+0.03, +0.91]` is not treated as a difference across 5 uncorrected tests).
+- **Small paired effect sizes & hypotheses (not causal claims):** Paired within-stratum `QuBERTa − XLM-R` differences are **small in practical magnitude** (`0.02`–`0.04 tok/char`, i.e., `~0.1`–`0.2` tokens per 5-character word): in Puquina roots (`-0.0184 [-0.0348, -0.0023]`), the upper CI bound nearly touches `0`; in Mochica (`+0.0363 [+0.0232, +0.0485]`); in Sechura Native (`-0.0040 [-0.0367, +0.0296]`, null). These patterns are *consistent with* orthographic/areal hypotheses, but testing causality requires multiple independent Andean tokenizers.
 """
 
 

@@ -168,7 +168,7 @@ def test_tokenization_probe_bootstrap_cis_and_stratification() -> None:
         assert strata["sechura_loans"]["n_entries"] == 8
         assert "sechura_native_minus_spanish_anchor" in contrasts
         for s_name, item in strata.items():
-            for metric in ("fertility", "tokens_per_char", "word_char_length", "chars_per_token", "fragmentation_rate"):
+            for metric in ("fertility", "tokens_per_char", "tokens_per_byte", "word_char_length", "chars_per_token", "fragmentation_rate"):
                 m = item[metric]
                 assert m["ci95_low"] <= m["mean"] <= m["ci95_high"], (
                     f"CI violation in {tok_name}/{s_name}/{metric}: {m}"
@@ -182,7 +182,7 @@ def test_tokenization_probe_bootstrap_cis_and_stratification() -> None:
     assert "sechura_native" in paired
     for s_name, pdict in paired.items():
         for pname, metrics in pdict.items():
-            for mkey in ("fertility", "tokens_per_char"):
+            for mkey in ("fertility", "tokens_per_char", "tokens_per_byte"):
                 m = metrics[mkey]
                 assert m["ci95_low"] <= m["diff"] <= m["ci95_high"], (
                     f"Paired CI violation in {s_name}/{pname}/{mkey}: {m}"

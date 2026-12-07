@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import json
 import random
+import unicodedata
 from pathlib import Path
 from typing import Any, Callable
 
@@ -142,15 +143,19 @@ def _probe_stratum(
     words = _extract_word_tokens(forms)
     fertilities: list[float] = []
     toks_per_char: list[float] = []
+    toks_per_byte: list[float] = []
     chars_per_tok: list[float] = []
     word_lens: list[float] = []
     is_split: list[float] = []
     for w in words:
-        toks = tokenizer_fn(w)
+        w_nfc = unicodedata.normalize("NFC", w)
+        toks = tokenizer_fn(w_nfc)
         k = max(len(toks), 1)
-        lw = max(len(w), 1)
+        lw = max(len(w_nfc), 1)
+        lb = max(len(w_nfc.encode("utf-8")), 1)
         fertilities.append(float(k))
         toks_per_char.append(k / lw)
+        toks_per_byte.append(k / lb)
         chars_per_tok.append(lw / k)
         word_lens.append(float(lw))
         is_split.append(1.0 if k >= 2 else 0.0)
@@ -160,10 +165,12 @@ def _probe_stratum(
         "word_char_length": _bootstrap_ci(word_lens, n_boot=n_boot, seed=seed + 3),
         "fertility": _bootstrap_ci(fertilities, n_boot=n_boot, seed=seed),
         "tokens_per_char": _bootstrap_ci(toks_per_char, n_boot=n_boot, seed=seed + 4),
+        "tokens_per_byte": _bootstrap_ci(toks_per_byte, n_boot=n_boot, seed=seed + 5),
         "chars_per_token": _bootstrap_ci(chars_per_tok, n_boot=n_boot, seed=seed + 1),
         "fragmentation_rate": _bootstrap_ci(is_split, n_boot=n_boot, seed=seed + 2),
         "_raw_fertilities": fertilities,
         "_raw_tpc": toks_per_char,
+        "_raw_tpb": toks_per_byte,
     }
 
 
@@ -298,6 +305,7 @@ def run_probe(n_boot: int = 2000, seed: int = 42) -> dict[str, Any]:
     results_by_tok: dict[str, Any] = {}
     all_raw_fert: dict[str, dict[str, list[float]]] = {}
     all_raw_tpc: dict[str, dict[str, list[float]]] = {}
+    all_raw_tpb: dict[str, dict[str, list[float]]] = {}
 
     for tok_name, tok_fn in tokenizers.items():
         tok_out: dict[str, Any] = {
@@ -305,17 +313,21 @@ def run_probe(n_boot: int = 2000, seed: int = 42) -> dict[str, Any]:
             "strata": {},
             "contrasts": {},
             "contrasts_tokens_per_char": {},
+            "contrasts_tokens_per_byte": {},
         }
         raw_fert: dict[str, list[float]] = {}
         raw_tpc: dict[str, list[float]] = {}
+        raw_tpb: dict[str, list[float]] = {}
         for s_name, forms in strata.items():
             res = _probe_stratum(forms, tok_fn, n_boot=n_boot, seed=seed)
             raw_fert[s_name] = res.pop("_raw_fertilities")
             raw_tpc[s_name] = res.pop("_raw_tpc")
+            raw_tpb[s_name] = res.pop("_raw_tpb")
             tok_out["strata"][s_name] = res
 
         all_raw_fert[tok_name] = raw_fert
         all_raw_tpc[tok_name] = raw_tpc
+        all_raw_tpb[tok_name] = raw_tpb
 
         contrast_pairs = [
             ("sechura_native_minus_spanish_anchor", "sechura_native", "spanish_mc1790_anchor"),
@@ -330,6 +342,9 @@ def run_probe(n_boot: int = 2000, seed: int = 42) -> dict[str, Any]:
                 )
                 tok_out["contrasts_tokens_per_char"][cname] = _bootstrap_diff_ci(
                     raw_tpc[a], raw_tpc[b], n_boot=n_boot, seed=seed
+                )
+                tok_out["contrasts_tokens_per_byte"][cname] = _bootstrap_diff_ci(
+                    raw_tpb[a], raw_tpb[b], n_boot=n_boot, seed=seed
                 )
 
         results_by_tok[tok_name] = tok_out
@@ -360,6 +375,9 @@ def run_probe(n_boot: int = 2000, seed: int = 42) -> dict[str, Any]:
                 ),
                 "tokens_per_char": _paired_bootstrap_diff_ci(
                     all_raw_tpc[t_a][s_name], all_raw_tpc[t_b][s_name], n_boot=n_boot, seed=seed
+                ),
+                "tokens_per_byte": _paired_bootstrap_diff_ci(
+                    all_raw_tpb[t_a][s_name], all_raw_tpb[t_b][s_name], n_boot=n_boot, seed=seed
                 ),
             }
 
@@ -402,7 +420,10 @@ def main() -> None:
             f"XLM-R={t_x['mean']:.3f} [{t_x['ci95_low']:.3f},{t_x['ci95_high']:.3f}] | "
             f"QuBERTa={t_q['mean']:.3f} [{t_q['ci95_low']:.3f},{t_q['ci95_high']:.3f}]"
         )
-    print("\n=== PAIRED WITHIN-STRATUM: QuBERTa - XLM-R (fertility & tokens/char) ===")
+    print("\n=== SECHURA NATIVE - SPANISH ANCHOR (tok/byte NFC) ===")
+    for tok in ["o200k_base", "cl100k_base", "xlm-roberta-base", "google/mt5-base", "Llamacha/pos_quechua"]:
+        db = res["tokenizers"][tok]["contrasts_tokens_per_byte"]["sechura_native_minus_spanish_anchor"]
+        print(f"  {tok:22s}: d_tpb={db['diff']:+.4f} [{db['ci95_low']:+.4f}, {db['ci95_high']:+.4f}]")
     for s_name, pdict in res["paired_within_stratum"].items():
         pf = pdict["quberta_minus_xlmr"]["fertility"]
         pt = pdict["quberta_minus_xlmr"]["tokens_per_char"]
