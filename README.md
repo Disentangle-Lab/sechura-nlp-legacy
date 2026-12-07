@@ -1,9 +1,14 @@
 # Sechura / Sec NLP Legacy (`sech1236`) & Tallán Comparative Lexicon — v0.3.0
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24949559.svg)](https://doi.org/10.5281/zenodo.24949559)
+[![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-makitty%2Fsechura--nlp--legacy-yellow)](https://huggingface.co/datasets/makitty/sechura-nlp-legacy)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Code License: Apache 2.0](https://img.shields.io/badge/Code%20License-Apache%202.0-blue.svg)](LICENSE)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](DATA_LICENSE)
 [![CLDF 1.0](https://img.shields.io/badge/Format-CLDF%201.0-green.svg)](data/cldf/Wordlist-metadata.json)
+
+**Zenodo DOI (v0.3.0):** https://doi.org/10.5281/zenodo.24949559 (Concept DOI: https://doi.org/10.5281/zenodo.24949558)  
+**Hugging Face Dataset:** https://huggingface.co/datasets/makitty/sechura-nlp-legacy
 
 Reproducible computational linguistics database, **CLDF 1.0 Wordlist**, versioned conservative historical orthography normalizer (`v1.0.0`), and **zero-shot evaluation probe** for **Sechura / Sec** (Glottocode: `sech1236`), an extinct language of Piura (northern coast of Peru), paired with parallel **Tallán** comparative data (**Colán** `cola1238` and **Catacaos** `cata1293`).
 

@@ -9,6 +9,14 @@ authors:
     affiliation: "Disentangle Lab"
 version: 0.3.0
 date-released: 2026-12-07
+doi: "10.5281/zenodo.24949559"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24949559"
+    description: "Zenodo version DOI (v0.3.0)"
+  - type: doi
+    value: "10.5281/zenodo.24949558"
+    description: "Zenodo concept DOI (all versions)"
 license: Apache-2.0
 repository-code: "https://github.com/Disentangle-Lab/sechura-nlp-legacy"
 url: "https://huggingface.co/datasets/makitty/sechura-nlp-legacy"
